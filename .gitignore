@@ -23,11 +23,6 @@
 *.dll
 *.so.*
 
-
-# Fortran module files
-*.mod
-*.smod
-
 # Compiled Static libraries
 *.lai
 *.la
@@ -63,7 +58,3 @@ vcpkg_installed/
 
 # debug information files
 *.dwo
-
-# test output & cache
-Testing/
-.cache/
