@@ -1,5 +1,7 @@
 add_executable(chart_code_tests
         chart/DataSeriesTest.cpp
+        ../src/chart/Axis.cpp
+        chart/AxisTest.cpp
 )
 
 target_include_directories(chart_code_tests PRIVATE

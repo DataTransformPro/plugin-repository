@@ -1,3 +1,4 @@
+#include <iostream>
 #include <QApplication>
 #include <QPalette>
 #include <QPushButton>
@@ -6,30 +7,51 @@
 #include <QLayout>
 #include "ChartWidget.h"
 
+
+void initButtonPanel(QWidget* parent, QApplication* app){
+    auto* buttonPanel = new QWidget(parent);
+    buttonPanel->setFixedHeight(40);
+    auto* buttonLayout = new QHBoxLayout(buttonPanel);
+    buttonLayout->setContentsMargins(8, 0, 8, 0);
+    buttonLayout->addStretch();
+
+    auto* closeButton = new QPushButton("Close", buttonPanel);
+    buttonLayout->addWidget(closeButton);
+    QObject::connect(closeButton, &QPushButton::clicked, app, &QApplication::quit);
+
+    parent->layout()->addWidget(buttonPanel);
+
+}
 int main(int argc, char* argv[]){
-    QApplication app(argc, argv);
+    try {
+        QApplication app(argc, argv);
 
-    QWidget window;
-    window.resize(600, 400);
-    window.setWindowTitle("Chart");
-    window.setAutoFillBackground(true);
-    QPalette palette = window.palette();
-    palette.setColor(QPalette::Window, Qt::yellow);
-    window.setPalette(palette);
-    QLayout* layout = new QVBoxLayout();
-    window.setLayout(layout);
-    auto* chartWidget = new ChartWidget(&window);
+        QWidget window;
+        window.resize(600, 400);
+        window.setWindowTitle("Chart");
+        window.setAutoFillBackground(true);
+        QPalette palette = window.palette();
+        palette.setColor(QPalette::Window, Qt::yellow);
+        window.setPalette(palette);
+        auto* layout = new QVBoxLayout();
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(0);
+        window.setLayout(layout);
+        auto* chartWidget = new ChartWidget("Family Ages", &window);
 
-    auto* plotWidget = new PlotWidget();
-    chartWidget->addPlot(plotWidget);
+        std::vector data = {22, 23, 25, 57, 59};
+        std::vector<std::string> names = {"Tom", "Adam", "Paul", "Kathy", "Serge"};
+        auto* plotWidget = new PlotWidget(PlotType::Bar);
+        chartWidget->addPlot(plotWidget);
 
-    layout->addWidget(chartWidget);
-    //chartWidget->setGeometry(0, 0, 600, 350);
+        DataSeriesPtr series = std::make_shared<DataSeries<int>>(data);
+        chartWidget->addDataSeries(AxisType::X, names, series);
 
-    auto* closeButton = new QPushButton("Close", &window);
-    closeButton->move(520, 360);
-    QObject::connect(closeButton, &QPushButton::clicked, &app, &QApplication::quit);
-    window.show();
-
-    return app.exec();
+        layout->addWidget(chartWidget, 1);
+        initButtonPanel(&window, &app);
+        window.show();
+        return app.exec();
+    }catch (const std::exception& e) {
+        std::cerr << e.what() << std::endl;
+    }
 }

@@ -3,25 +3,37 @@
 #include <iostream>
 #include <QPainter>
 #include <QPaintEvent>
-#include <QLabel>
 #include <QVBoxLayout>
 
-ChartWidget::ChartWidget(QWidget* parent) : QWidget(parent){
+
+const static int STRETCH = 1;
+
+ChartWidget::ChartWidget(const std::string& title, QWidget* parent) : QWidget(parent){
     _mainLayout = new QVBoxLayout(this);
     _mainLayout->setContentsMargins(0, 2, 0, 0);
 
     _titlePanel = new QHBoxLayout();
-    QLabel* title = new QLabel("Chart Title", this);
-    _titlePanel->addWidget(title);
+    _titleLabel = new QLabel(title.c_str(), this);
+    _titlePanel->addWidget(_titleLabel);
     _titlePanel->setAlignment(Qt::AlignCenter);
 
     _mainLayout->addLayout(_titlePanel);
 }
 
+void ChartWidget::setTitle(const std::string& title) const{
+    _titleLabel->setText(title.c_str());
+}
+
 void ChartWidget::addPlot(PlotWidget* plot){
     _plot = plot;
     _plot->setParent(this);
-    _mainLayout->addWidget(_plot, 1);
+    _mainLayout->addWidget(_plot, STRETCH);
+}
+
+void ChartWidget::addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series) const{
+    if (_plot != nullptr) {
+        _plot->addDataSeries(axis, labels, series);
+    }
 }
 
 void ChartWidget::showEvent(QShowEvent* event){
@@ -31,4 +43,3 @@ void ChartWidget::showEvent(QShowEvent* event){
 
     QWidget::showEvent(event);
 }
-

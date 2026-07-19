@@ -2,12 +2,30 @@
 #define DTP_DATASERIES_H
 #include <stdexcept>
 #include <vector>
+#include <concepts>
+
+#include "SeriesSummary.h"
+
+/**
+ * Non-template interface shared by all DataSeries<T> instantiations, so
+ * heterogeneous series can be stored and owned via a single pointer type.
+ */
+class DataSeriesBase {
+public:
+    virtual ~DataSeriesBase() = default;
+    virtual size_t size() const = 0;
+
+    virtual SeriesSummaryPtr summary() = 0;
+};
+
+typedef std::shared_ptr<DataSeriesBase> DataSeriesPtr;
 
 /**
  * Series of values displayed in chart on a single axis
  */
 template <typename T>
-class DataSeries {
+requires std::integral<T> || std::floating_point<T>
+class DataSeries : public DataSeriesBase {
     std::vector<T> _values;
 
 public:
@@ -16,7 +34,7 @@ public:
 
     DataSeries() = default;
     DataSeries(const std::vector<T>& values) : _values(values) {}
-    ~DataSeries() = default;
+    ~DataSeries() override = default;
 
     void setData(const std::vector<T>& values) {
         _values = values;
@@ -29,8 +47,20 @@ public:
         return _values[index];
     }
 
-    size_t size() const {
+    size_t size() const override {
         return _values.size();
+    }
+
+    SeriesSummaryPtr summary() override{
+        SeriesSummaryPtr summary = std::make_shared<SeriesSummary>();
+        summary->min = std::numeric_limits<double>::max();
+        summary->max = std::numeric_limits<double>::min();
+        summary->n = _values.size();
+        for (const auto& value : _values) {
+            summary->min = std::min(summary->min, static_cast<double>(value));
+            summary->max = std::max(summary->max, static_cast<double>(value));
+        }
+        return summary;
     }
 
     iterator begin() { return _values.begin(); }
@@ -43,6 +73,5 @@ public:
     DataSeries& operator=(const DataSeries&) = delete;
     DataSeries& operator=(DataSeries&&) noexcept = default;
 };
-
 
 #endif //DTP_DATASERIES_H

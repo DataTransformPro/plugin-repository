@@ -22,6 +22,10 @@ add_executable(chart_code
         src/chart/PlotWidget.cpp
         src/chart/PlotWidget.h
         src/chart/DataSeries.h
+        src/chart/Axis.h
+        src/chart/PlotType.h
+        src/chart/SeriesSummary.h
+        src/chart/Axis.cpp
 )
 
 target_link_libraries(chart_code
