@@ -39,7 +39,7 @@ int main(int argc, char* argv[]){
         window.setLayout(layout);
         auto* chartWidget = new ChartWidget("Family Ages", &window);
 
-        std::vector data = {22, 23, 25, 57, 59};
+        std::vector data = {22, 23, 25, 57, 230, 670};
         std::vector<std::string> names = {"Tom", "Adam", "Paul", "Kathy", "Serge"};
         auto* plotWidget = new PlotWidget(PlotType::Bar);
         chartWidget->addPlot(plotWidget);

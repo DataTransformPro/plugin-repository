@@ -1,8 +1,14 @@
 #include "Axis.h"
 
+#include "MathUtil.h"
+
 
 // for highest tick, always leave some space at end of line
 static constexpr double OFFSET_LINE_END = 10.0;
+
+
+Axis::Axis(){
+}
 
 Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary)
     : _line(line),
@@ -33,10 +39,17 @@ int Axis::pixelsPerUnit() const{
  */
 std::vector<int> Axis::ticks() const{
     std::vector<int> ticks;
-    //int scale = _line->length() / _summary->max;
     int f = static_cast<int>(_line->length() - OFFSET_LINE_END) / _ticks;
     for (int i = 1; i <= _ticks; ++i) {
         ticks.push_back(i * f);
     }
     return ticks;
+}
+
+void Axis::setLine(QLineF* line){
+    _line = line;
+}
+
+void Axis::setSummary(const SeriesSummaryPtr& summary){
+    _summary = summary;
 }

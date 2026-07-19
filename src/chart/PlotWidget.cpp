@@ -1,14 +1,19 @@
 #include "PlotWidget.h"
+
+#include <iostream>
 #include <QPainter>
 #include <QPaintEvent>
+
+#include "MathUtil.h"
+
+
+const static int TICK_SIZE = 5;
 
 PlotWidget::PlotWidget(PlotType plot, QWidget* parent) :
     _plotType(plot), QWidget(parent){
 }
 
 void PlotWidget::paintEvent(QPaintEvent* event){
-    Q_UNUSED(event);
-
     barPlot2();
     QWidget::paintEvent(event);
 }
@@ -26,22 +31,6 @@ void PlotWidget::addDataSeries(AxisType axis, const std::vector<std::string>& la
     }
 }
 
-/**
- *
- * @param summary scaled ticks for given line
- * @param line
- * @return
- */
-std::vector<int> PlotWidget::generateTicks(const QLineF& line){
-    int range = line.length();
-    int numTicks = 5;
-    int tickSize = range / numTicks;
-    std::vector<int> ticks;
-    for (int i = 0; i <= numTicks; i++) {
-        ticks.push_back(i * tickSize);
-    }
-    return ticks;
-}
 
 void PlotWidget::barPlot2(){
     QPainter painter(this);
@@ -52,49 +41,53 @@ void PlotWidget::barPlot2(){
     painter.fillRect(rect(), QColor(224, 236, 255));
 
     // Y axis on left - is actually values
-    QLineF yAxisLine(_plotMargin, _plotMargin, _plotMargin, plotHeight - _plotMargin);
-    painter.drawLine(yAxisLine);
-    std::vector<int> yTicks = generateTicks(yAxisLine);
+    QLineF yAxisLine(_plotMargin.left(), _plotMargin.top(), _plotMargin.left(), plotHeight - _plotMargin.bottom());
 
-    //pixels per unit value
+    _yAxis.setLine(&yAxisLine);
+    _yAxis.setSummary(_xDataSeries[0]->summary());
+    painter.drawLine(yAxisLine);
+    std::vector<int> yTicks = _yAxis.ticks();
+
+    // pixels per unit value
     SeriesSummaryPtr ySummary = _xDataSeries[0]->summary();
     double pixelsPerValue = plotHeight/ ySummary->max;
-    drawTicks(painter, pixelsPerValue, yAxisLine, yTicks);
+    int tickName = static_cast<int>(dtp::roundUpToPowerOf10(ySummary->max / 10.0));
+    drawTicks(painter, tickName, yAxisLine, yTicks);
 
     // X axis on bottom - labels
-    QLine xAxisLine(_plotMargin, plotHeight - _plotMargin, plotWidth - _plotMargin, plotHeight - _plotMargin);
+    QLine xAxisLine(_plotMargin.left(), plotHeight - _plotMargin.bottom(), plotWidth - _plotMargin.right(), plotHeight - _plotMargin.bottom());
     painter.drawLine(xAxisLine);
 }
 
 void PlotWidget::scatterPlot(){
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    int plotWidth = rect().width();
-    int plotHeight = rect().height();
-    // Background
-    painter.fillRect(rect(), QColor(224, 236, 255));
-
-    // Y axis on left
-    QLineF yAxisLine(_plotMargin, _plotMargin, _plotMargin, plotHeight - _plotMargin);
-    painter.drawLine(yAxisLine);
-    SeriesSummaryPtr ySummary = _yDataSeries[0]->summary();
-    std::vector<int> yTicks = generateTicks(yAxisLine);
-    drawTicks(painter, 1.2, yAxisLine, yTicks);
-
-    // X axis on bottom
-    QLine xAxisLine(_plotMargin, plotHeight - _plotMargin, plotWidth - _plotMargin, plotHeight - _plotMargin);
-    painter.drawLine(xAxisLine);
-    SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
+    // QPainter painter(this);
+    // painter.setRenderHint(QPainter::Antialiasing);
+    // int plotWidth = rect().width();
+    // int plotHeight = rect().height();
+    // // Background
+    // painter.fillRect(rect(), QColor(224, 236, 255));
+    //
+    // // Y axis on left
+    // QLineF yAxisLine(_plotMargin, _plotMargin, _plotMargin, plotHeight - _plotMargin);
+    // painter.drawLine(yAxisLine);
+    // SeriesSummaryPtr ySummary = _yDataSeries[0]->summary();
+    // std::vector<int> yTicks = generateTicks(yAxisLine);
+    // drawTicks(painter, 1.2, yAxisLine, yTicks);
+    //
+    // // X axis on bottom
+    // QLine xAxisLine(_plotMargin, plotHeight - _plotMargin, plotWidth - _plotMargin, plotHeight - _plotMargin);
+    // painter.drawLine(xAxisLine);
+    // SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
 }
 
-
-void PlotWidget::drawTicks(QPainter& painter, double pixelsPerValue, const QLineF& line, const std::vector<int>& ticks){
+void PlotWidget::drawTicks(QPainter& painter, double tickName, const QLineF& line, const std::vector<int>& ticks){
     painter.setPen(QColor(100, 100, 100));
     double startY = line.p2().y();
     double x = line.p2().x();
+    int i = 1;
     for (const int tick : ticks) {
-        painter.drawLine(x, startY - tick, x - 5, startY - tick);
-        painter.drawText(x - 20, startY - tick, QString::number(tick/pixelsPerValue));
+        painter.drawLine(x, startY - tick, x - TICK_SIZE, startY - tick);
+        painter.drawText(x - 30, startY - tick + 4, QString::number(static_cast<int>(i++ * tickName)));
     }
 }
 

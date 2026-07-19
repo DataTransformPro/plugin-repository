@@ -27,7 +27,10 @@ void ChartWidget::setTitle(const std::string& title) const{
 void ChartWidget::addPlot(PlotWidget* plot){
     _plot = plot;
     _plot->setParent(this);
-    _mainLayout->addWidget(_plot, STRETCH);
+    auto* plotLayout = new QHBoxLayout();
+    plotLayout->setContentsMargins(5, 0, 5, 0);
+    plotLayout->addWidget(_plot, STRETCH);
+    _mainLayout->addLayout(plotLayout, STRETCH);
 }
 
 void ChartWidget::addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series) const{

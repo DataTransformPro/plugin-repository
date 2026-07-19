@@ -16,10 +16,12 @@ class PlotWidget : public QWidget {
     std::vector<DataSeriesPtr> _yDataSeries;
     std::vector<std::vector<std::string>> _xLabels;
     std::vector<std::vector<std::string>> _yLabels;
+    Axis _xAxis;
+    Axis _yAxis;
     PlotType _plotType = PlotType::Bar;
     int _yAxisWidth = 30;
     int _xAxisHeight = 30;
-    int _plotMargin = 30; // all around plot
+    QMargins _plotMargin = {35, 5, 30, 5}; // LTBR
 
 public:
     PlotWidget(PlotType plot, QWidget* parent = nullptr);
@@ -31,13 +33,11 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
-    static std::vector<int> generateTicks(const QLineF& line);
-
     void barPlot();
     void barPlot2();
     void scatterPlot();
 
-    static void drawTicks(QPainter& painter, double pixelsPerValue, const QLineF& line, const std::vector<int>& ticks);
+    static void drawTicks(QPainter& painter, double tickName, const QLineF& line, const std::vector<int>& ticks);
 
     PlotWidget(const PlotWidget&) = delete;
     PlotWidget(const PlotWidget&&) = delete;;

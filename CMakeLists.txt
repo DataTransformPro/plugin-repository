@@ -26,6 +26,8 @@ add_executable(chart_code
         src/chart/PlotType.h
         src/chart/SeriesSummary.h
         src/chart/Axis.cpp
+        src/chart/MathUtil.h
+        src/chart/MathUtil.cpp
 )
 
 target_link_libraries(chart_code

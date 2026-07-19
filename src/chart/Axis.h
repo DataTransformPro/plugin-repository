@@ -14,11 +14,12 @@ enum class AxisType {
  * axis calculations
  **/
 class Axis {
-    QLineF* _line; // do not own
-    SeriesSummaryPtr _summary; //do not own
+    QLineF* _line = nullptr; // do not own
+    SeriesSummaryPtr _summary = nullptr; //do not own
     int _ticks = 5;
 
 public:
+    Axis();
     Axis(QLineF* line, const SeriesSummaryPtr& summary);
     ~Axis() = default;
 
@@ -30,7 +31,9 @@ public:
 
     int tickCount() const { return _ticks; }
 
-    void setTickCount(int ticks) { _ticks = ticks; }
+    void setTickCount(int ticks);
+    void setLine(QLineF* line);
+    void setSummary(const SeriesSummaryPtr& summary);
 
     Axis(const Axis&) = delete;
     Axis& operator=(const Axis&) = delete;
