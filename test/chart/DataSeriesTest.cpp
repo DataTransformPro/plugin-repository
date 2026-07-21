@@ -1,7 +1,7 @@
 #include <iostream>
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include "catch2/matchers/catch_matchers.hpp"
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <QtTest/qtestcase.h>
 #include "DataSeries.h"
 
@@ -10,7 +10,7 @@ TEST_CASE("basic double", "[DataSeries]"){
     std::vector data = {1.0,2.0,3.0,4.0};
     series.setData(data);
     QCOMPARE(series.size(), 4);
-    REQUIRE_THAT(series[1] , Catch::Matchers::WithinAbs(2.0, 0.1));
+    REQUIRE(series[1] == Catch::Approx(2.0));
 }
 
 TEST_CASE("default constructed DataSeries is empty", "[DataSeries]"){
