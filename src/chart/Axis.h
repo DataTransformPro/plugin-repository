@@ -27,11 +27,10 @@ public:
     std::vector<int> ticks();
 
     // pixel count for unit value in summary data
-    int pixelsPerUnit() const;
+    double pixelsPerUnit() const;
 
     int tickCount() const { return _ticks; }
 
-    void setTickCount(int ticks);
     void setLine(QLineF* line);
     void setSummary(const SeriesSummaryPtr& summary);
 
@@ -40,5 +39,9 @@ public:
 
     Axis(Axis&& other) noexcept;
     Axis& operator=(Axis&& other) noexcept;
+
+private:
+    double tickGap() const;
+    int totalTicks() const;
 };
 #endif //DTP_AXIS_H

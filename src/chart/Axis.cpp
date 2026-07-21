@@ -3,8 +3,9 @@
 #include "MathUtil.h"
 
 
-// for highest tick, always leave some space at end of line
-static constexpr double OFFSET_LINE_END = 10.0;
+// for highest tick, always leave this many pixels of fixed space at the top of the line,
+// regardless of the line's length - so it stays correct when the widget is resized
+static constexpr double TOP_GAP = 10.0;
 
 Axis::Axis(){
 }
@@ -28,10 +29,22 @@ Axis& Axis::operator=(Axis&& other) noexcept{
     return *this;
 }
 
-int Axis::pixelsPerUnit() const{
-    double len = _line->length();
-    // 0.9 factor - reduce pixels per unit a bit so as to make sure there is some space at top to cover largest value
-    return static_cast<int>((len - OFFSET_LINE_END)/(_summary->max) * 0.9);
+double Axis::tickGap() const{
+    return dtp::roundUpToPowerOf10(_summary->max) / 10;
+}
+
+int Axis::totalTicks() const{
+    return static_cast<int>(std::ceil(_summary->max / tickGap()));
+}
+
+double Axis::pixelsPerUnit() const{
+    // scale so the highest tick (totalTicks() * tickGap()) lands exactly TOP_GAP
+    // pixels below the top of the line, no matter how long the line currently is.
+    // Kept as a double (not truncated) since ticks() multiplies this by values up
+    // to totalTicks()*tickGap() - truncating here first would amplify the rounding
+    // error by that same factor once tick pixel offsets are computed.
+    double topTickValue = totalTicks() * tickGap();
+    return (_line->length() - TOP_GAP) / topTickValue;
 }
 
 /**
@@ -40,14 +53,12 @@ int Axis::pixelsPerUnit() const{
  */
 std::vector<int> Axis::ticks(){
     std::vector<int> ticks;
-    double power10 = dtp::roundUpToPowerOf10(_summary->max);
-    double tickGap = power10 / 10;
+    double gap = tickGap();
+    int total = totalTicks();
+    double ppu = pixelsPerUnit();
 
-    int totalTicks = std::ceil(_summary->max / tickGap);
-
-    int ppu = pixelsPerUnit();
-    for (int i = 1; i <= totalTicks; ++i) {
-        ticks.push_back(i * tickGap * ppu);
+    for (int i = 1; i <= total; ++i) {
+        ticks.push_back(static_cast<int>(std::round(i * gap * ppu)));
     }
     _ticks = ticks.size();
     return ticks;

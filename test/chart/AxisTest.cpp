@@ -36,4 +36,3 @@ TEST_CASE("axis - small doubles", "[Axis]"){
     REQUIRE(ticks[ticks.size()-1] == 250);
     REQUIRE(ticks[ticks.size()-1] < lineEnd); //last tick close to end of line
 }
-
