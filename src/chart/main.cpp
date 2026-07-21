@@ -39,12 +39,16 @@ int main(int argc, char* argv[]){
         window.setLayout(layout);
         auto* chartWidget = new ChartWidget("Family Ages", &window);
 
-        std::vector data = {22, 23, 25, 57, 230, 670};
+        std::vector data = {22, 23, 25, 57, 59, 212};
+        DataSeriesPtr series = std::make_shared<DataSeries<int>>(data);
+
+        // std::vector data = {0.1, 0.2, 0.23, 0.4, 0.57, 0.76};
+        // DataSeriesPtr series = std::make_shared<DataSeries<double>>(data);
+
         std::vector<std::string> names = {"Tom", "Adam", "Paul", "Kathy", "Serge"};
         auto* plotWidget = new PlotWidget(PlotType::Bar);
         chartWidget->addPlot(plotWidget);
 
-        DataSeriesPtr series = std::make_shared<DataSeries<int>>(data);
         chartWidget->addDataSeries(AxisType::X, names, series);
 
         layout->addWidget(chartWidget, 1);

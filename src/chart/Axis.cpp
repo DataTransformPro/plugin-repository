@@ -6,7 +6,6 @@
 // for highest tick, always leave some space at end of line
 static constexpr double OFFSET_LINE_END = 10.0;
 
-
 Axis::Axis(){
 }
 
@@ -30,19 +29,27 @@ Axis& Axis::operator=(Axis&& other) noexcept{
 }
 
 int Axis::pixelsPerUnit() const{
-    return static_cast<int>((_line->length() - OFFSET_LINE_END) / _summary->max);
+    double len = _line->length();
+    // 0.9 factor - reduce pixels per unit a bit so as to make sure there is some space at top to cover largest value
+    return static_cast<int>((len - OFFSET_LINE_END)/(_summary->max) * 0.9);
 }
 
 /**
  * make last tick slight smaller that end of line
  * @return
  */
-std::vector<int> Axis::ticks() const{
+std::vector<int> Axis::ticks(){
     std::vector<int> ticks;
-    int f = static_cast<int>(_line->length() - OFFSET_LINE_END) / _ticks;
-    for (int i = 1; i <= _ticks; ++i) {
-        ticks.push_back(i * f);
+    double power10 = dtp::roundUpToPowerOf10(_summary->max);
+    double tickGap = power10 / 10;
+
+    int totalTicks = std::ceil(_summary->max / tickGap);
+
+    int ppu = pixelsPerUnit();
+    for (int i = 1; i <= totalTicks; ++i) {
+        ticks.push_back(i * tickGap * ppu);
     }
+    _ticks = ticks.size();
     return ticks;
 }
 

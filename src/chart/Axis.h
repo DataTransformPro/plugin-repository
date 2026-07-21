@@ -16,7 +16,7 @@ enum class AxisType {
 class Axis {
     QLineF* _line = nullptr; // do not own
     SeriesSummaryPtr _summary = nullptr; //do not own
-    int _ticks = 5;
+    size_t _ticks = -1;
 
 public:
     Axis();
@@ -24,7 +24,7 @@ public:
     ~Axis() = default;
 
     // scaled correctly for axis length
-    std::vector<int> ticks() const;
+    std::vector<int> ticks();
 
     // pixel count for unit value in summary data
     int pixelsPerUnit() const;

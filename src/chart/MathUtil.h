@@ -6,5 +6,4 @@ namespace dtp {
     double roundUpToPowerOf10(double num);
 }
 
-
 #endif //DTP_MATHUTIL_H

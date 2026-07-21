@@ -87,7 +87,7 @@ void PlotWidget::drawTicks(QPainter& painter, double tickName, const QLineF& lin
     int i = 1;
     for (const int tick : ticks) {
         painter.drawLine(x, startY - tick, x - TICK_SIZE, startY - tick);
-        painter.drawText(x - 30, startY - tick + 4, QString::number(static_cast<int>(i++ * tickName)));
+        painter.drawText(x - 30, startY - tick + 4, QString::number(i++));
     }
 }
 
