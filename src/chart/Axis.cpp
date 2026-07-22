@@ -30,13 +30,14 @@ Axis& Axis::operator=(Axis&& other) noexcept{
 }
 
 double Axis::tickGap() const{
+    assert(_summary != nullptr && "Axis must have a summary");
     return dtp::roundUpToPowerOf10(_summary->max) / 10;
 }
 
 int Axis::totalTicks() const{
     int ticks =  static_cast<int>(std::ceil(_summary->max / tickGap()));
     if (ticks < 3)
-        ticks = 5;
+        ticks = 4;
     else if (ticks > 10)
         ticks = 10;
     return ticks;

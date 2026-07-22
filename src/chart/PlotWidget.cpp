@@ -46,7 +46,7 @@ void PlotWidget::barPlot2(){
     int digits = axisDigits(ySummary->max);
 
     // Y axis on left - is actually values
-    int left = _plotMargin.left() + digits * 4;
+    int left = _plotMargin.left() + digits * 5;
     QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
 
     _yAxis.setLine(&yAxisLine);
@@ -55,11 +55,33 @@ void PlotWidget::barPlot2(){
     std::vector<int> yTicks = _yAxis.ticks();
     std::vector<double> yTickValues = _yAxis.tickValues();
 
-    drawTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
+    drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
 
     // X axis on bottom - labels
-    QLine xAxisLine(left, plotHeight - _plotMargin.bottom(), plotWidth - _plotMargin.right(), plotHeight - _plotMargin.bottom());
+    QLineF xAxisLine(left, plotHeight - _plotMargin.bottom(), plotWidth - _plotMargin.right(),
+                     plotHeight - _plotMargin.bottom());
+    _xAxis.setLine(&xAxisLine);
     painter.drawLine(xAxisLine);
+    drawBars(painter, rect(), _xDataSeries[0], xAxisLine);
+}
+
+void PlotWidget::drawBars(QPainter& painter, const QRectF& rect, const DataSeriesPtr& values, const QLineF& xLine){
+    int bars = values->size();
+
+    int margin = 30;
+    double width = rect.width();
+    double height = rect.height();
+    int barWidth = (width - (2 * margin)) / bars;
+
+    // Draw Bars
+    painter.setBrush(Qt::blue);
+    for (int i = 0; i < bars; ++i) {
+        double barHeight = static_cast<double>(values[i]) / 100 * (height - 2 * margin));
+        double x = margin + (i * barWidth);
+        double y = height - margin - barHeight;
+
+        painter.drawRect(x + 5, y, barWidth - 10, barHeight);
+    }
 }
 
 /**
@@ -92,7 +114,8 @@ void PlotWidget::scatterPlot(){
     // SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
 }
 
-void PlotWidget::drawTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line, const std::vector<int>& ticks){
+void PlotWidget::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces,
+                                   int digits, const QLineF& line, const std::vector<int>& ticks){
     painter.setPen(QColor(100, 100, 100));
     double startY = line.p2().y();
     double x = line.p2().x();
