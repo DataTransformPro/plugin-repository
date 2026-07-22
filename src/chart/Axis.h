@@ -29,6 +29,13 @@ public:
     // pixel count for unit value in summary data
     double pixelsPerUnit() const;
 
+    // actual data-space value at each tick, in the same order as ticks() - round
+    // numbers (multiples of the tick step), suitable for labelling directly
+    std::vector<double> tickValues() const;
+
+    // decimal places needed to display tickValues() cleanly, based on the tick step size
+    int tickDecimalPlaces() const;
+
     int tickCount() const { return _ticks; }
 
     void setLine(QLineF* line);

@@ -7,10 +7,10 @@ namespace dtp {
         if (num <= 0) {
             return 1; // Powers of 10 (10^0 = 1) typically handle positive values; adapt if needed
         }
-        if (num == 1)
-            return 0.1;
 
-        double exponent = std::ceil(std::log10(num));
+        // smallest power of 10 strictly greater than num, so a num that is
+        // itself an exact power of 10 (e.g. 1, 10, 100) still gets headroom
+        double exponent = std::floor(std::log10(num)) + 1;
         return std::pow(10, exponent);
     }
 }

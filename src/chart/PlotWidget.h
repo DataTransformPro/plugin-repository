@@ -21,7 +21,7 @@ class PlotWidget : public QWidget {
     PlotType _plotType = PlotType::Bar;
     int _yAxisWidth = 30;
     int _xAxisHeight = 30;
-    QMargins _plotMargin = {35, 5, 30, 5}; // LTBR
+    QMargins _plotMargin = {45, 5, 30, 5}; // LTBR
 
 public:
     PlotWidget(PlotType plot, QWidget* parent = nullptr);
@@ -33,11 +33,13 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
+
+    static int axisDigits(double n);
     void barPlot();
     void barPlot2();
     void scatterPlot();
 
-    static void drawTicks(QPainter& painter, double tickName, const QLineF& line, const std::vector<int>& ticks);
+    void drawTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line, const std::vector<int>& ticks);
 
     PlotWidget(const PlotWidget&) = delete;
     PlotWidget(const PlotWidget&&) = delete;;

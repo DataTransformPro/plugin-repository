@@ -40,23 +40,35 @@ void PlotWidget::barPlot2(){
     // Background
     painter.fillRect(rect(), QColor(224, 236, 255));
 
+    // establish size of values to label on y axis - this determines position of y axis
+    SeriesSummaryPtr ySummary = _xDataSeries[0]->summary();
+
+    int digits = axisDigits(ySummary->max);
+
     // Y axis on left - is actually values
-    QLineF yAxisLine(_plotMargin.left(), _plotMargin.top(), _plotMargin.left(), plotHeight - _plotMargin.bottom());
+    int left = _plotMargin.left() + digits * 4;
+    QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
 
     _yAxis.setLine(&yAxisLine);
-    _yAxis.setSummary(_xDataSeries[0]->summary());
+    _yAxis.setSummary(ySummary);
     painter.drawLine(yAxisLine);
     std::vector<int> yTicks = _yAxis.ticks();
+    std::vector<double> yTickValues = _yAxis.tickValues();
 
-    // pixels per unit value
-    SeriesSummaryPtr ySummary = _xDataSeries[0]->summary();
-    double pixelsPerValue = plotHeight/ ySummary->max;
-    int tickName = static_cast<int>(dtp::roundUpToPowerOf10(ySummary->max / 10.0));
-    drawTicks(painter, tickName, yAxisLine, yTicks);
+    drawTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
 
     // X axis on bottom - labels
-    QLine xAxisLine(_plotMargin.left(), plotHeight - _plotMargin.bottom(), plotWidth - _plotMargin.right(), plotHeight - _plotMargin.bottom());
+    QLine xAxisLine(left, plotHeight - _plotMargin.bottom(), plotWidth - _plotMargin.right(), plotHeight - _plotMargin.bottom());
     painter.drawLine(xAxisLine);
+}
+
+/**
+ * Used to determine the number of digits to display on an axis
+ * @param n
+ * @return roughly analogous to log10 of n
+ */
+int PlotWidget::axisDigits(double n){
+    return static_cast<int>(std::abs(std::floor(std::log10(n)))) + 1;
 }
 
 void PlotWidget::scatterPlot(){
@@ -80,14 +92,15 @@ void PlotWidget::scatterPlot(){
     // SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
 }
 
-void PlotWidget::drawTicks(QPainter& painter, double tickName, const QLineF& line, const std::vector<int>& ticks){
+void PlotWidget::drawTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line, const std::vector<int>& ticks){
     painter.setPen(QColor(100, 100, 100));
     double startY = line.p2().y();
     double x = line.p2().x();
-    int i = 1;
-    for (const int tick : ticks) {
+
+    for (size_t i = 0; i < ticks.size(); ++i) {
+        int tick = ticks[i];
         painter.drawLine(x, startY - tick, x - TICK_SIZE, startY - tick);
-        painter.drawText(x - 30, startY - tick + 4, QString::number(i++));
+        painter.drawText(x - 10 - (digits * 8), startY - tick + 4, QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 

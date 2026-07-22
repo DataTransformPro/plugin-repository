@@ -8,7 +8,7 @@
 using Catch::Approx;
 
 TEST_CASE("roundUpToPowerOf10 - 10", "[roundUpToPowerOf10]"){
-    REQUIRE(dtp::roundUpToPowerOf10(1) == Approx(0.1));
+    REQUIRE(dtp::roundUpToPowerOf10(1) == Approx(10.0));
     REQUIRE(dtp::roundUpToPowerOf10(3.1) == Approx(10.0));
     REQUIRE(dtp::roundUpToPowerOf10(4) == Approx(10.0));
     REQUIRE(dtp::roundUpToPowerOf10(5.9) == Approx(10.0));

@@ -34,7 +34,12 @@ double Axis::tickGap() const{
 }
 
 int Axis::totalTicks() const{
-    return static_cast<int>(std::ceil(_summary->max / tickGap()));
+    int ticks =  static_cast<int>(std::ceil(_summary->max / tickGap()));
+    if (ticks < 3)
+        ticks = 5;
+    else if (ticks > 10)
+        ticks = 10;
+    return ticks;
 }
 
 double Axis::pixelsPerUnit() const{
@@ -62,6 +67,22 @@ std::vector<int> Axis::ticks(){
     }
     _ticks = ticks.size();
     return ticks;
+}
+
+std::vector<double> Axis::tickValues() const{
+    std::vector<double> values;
+    double gap = tickGap();
+    int total = totalTicks();
+    for (int i = 1; i <= total; ++i) {
+        values.push_back(i * gap);
+    }
+    return values;
+}
+
+int Axis::tickDecimalPlaces() const{
+    double gap = tickGap();
+    int places = static_cast<int>(std::round(-std::log10(gap)));
+    return std::max(0, places);
 }
 
 void Axis::setLine(QLineF* line){
