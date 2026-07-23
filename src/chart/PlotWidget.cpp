@@ -58,8 +58,8 @@ void PlotWidget::barPlot2(){
     drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
 
     // X axis on bottom - labels
-    QLineF xAxisLine(left, plotHeight - _plotMargin.bottom(), plotWidth - _plotMargin.right(),
-                     plotHeight - _plotMargin.bottom());
+    int bottomY = plotHeight - _plotMargin.bottom();
+    QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
     _xAxis.setLine(&xAxisLine);
     painter.drawLine(xAxisLine);
     double ppu = _yAxis.pixelsPerUnit();
@@ -71,30 +71,48 @@ void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& va
 
     int margin = 30;
     double width = xLine.length();
-    int barWidth = (width - margin) / bars;
+    double barStart = ((width - margin) / bars);
     painter.setBrush(Qt::blue);
+
+    auto labels = _xLabels[0];
 
     if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(values)) {
         // Draw Bars
         for (int i = 0; i < bars; ++i) {
             double barHeight = ((*intSeries)[i] * ppu);
-            double x = xLine.x1() + margin + (i * barWidth);
+            double x = xLine.x1() + margin + (i * barStart);
             double y = xLine.y1() - barHeight;
-            painter.drawRect(x, y, barWidth - 10, barHeight);
+            painter.drawRect(x, y, barStart - 10, barHeight);
+
+            drawBarPlotLabel(painter, x , xLine.y1(), barStart - 10, labels[i]);
         }
 
     } else if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(values)) {
         // Draw Bars
         for (int i = 0; i < bars; ++i) {
             double barHeight = ((*dblSeries)[i] * ppu);
-            double x = xLine.x1() + margin + (i * barWidth);
+            double x = xLine.x1() + margin + (i * barStart);
             double y = xLine.y1() - barHeight;
-            painter.drawRect(x, y, barWidth - 10, barHeight);
+            painter.drawRect(x, y, barStart - 10, barHeight);
+
+            drawBarPlotLabel(painter, x , xLine.y1(), barStart - 10, labels[i]);
         }
     }
-
-
 }
+
+/**
+ *
+ * @param painter Align text underneath bar plot
+ * @param barX
+ * @param barY
+ * @param barWidth
+ * @param label
+ */
+void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label){
+    double  middleBar = barX + (barWidth / 2);
+    painter.drawText(middleBar, barY + 10, QString::fromStdString(label));
+}
+
 
 /**
  * Used to determine the number of digits to display on an axis
