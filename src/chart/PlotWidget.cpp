@@ -69,34 +69,28 @@ void PlotWidget::barPlot2(){
 void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine){
     int bars = values->size();
 
-    int margin = 10;
-    double width = xLine.length();
-    double barStart = ((width - margin) / bars);
+    double margin = 10;
+    double barStart = (xLine.length() - margin) / bars;
     double barWidth = barStart - 10;
     painter.setBrush(Qt::blue);
 
-    auto labels = _xLabels[0];
+    const auto& labels = _xLabels[0];
+
+    auto drawBar = [&](double value, int i) {
+        double barHeight = value * ppu;
+        double x = xLine.x1() + margin + (i * barStart);
+        double y = xLine.y1() - barHeight;
+        painter.drawRect(x, y, barWidth, barHeight);
+        drawBarPlotLabel(painter, x, xLine.y1(), barWidth, labels[i]);
+    };
 
     if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(values)) {
-        // Draw Bars
         for (int i = 0; i < bars; ++i) {
-            double barHeight = ((*intSeries)[i] * ppu);
-            double x = xLine.x1() + margin + (i * barStart);
-            double y = xLine.y1() - barHeight;
-            painter.drawRect(x, y, barWidth, barHeight);
-
-            drawBarPlotLabel(painter, x , xLine.y1(), barWidth, labels[i]);
+            drawBar((*intSeries)[i], i);
         }
-
     } else if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(values)) {
-        // Draw Bars
         for (int i = 0; i < bars; ++i) {
-            double barHeight = ((*dblSeries)[i] * ppu);
-            double x = xLine.x1() + margin + (i * barStart);
-            double y = xLine.y1() - barHeight;
-            painter.drawRect(x, y, barWidth, barHeight);
-
-            drawBarPlotLabel(painter, x , xLine.y1(), barWidth, labels[i]);
+            drawBar((*dblSeries)[i], i);
         }
     }
 }
