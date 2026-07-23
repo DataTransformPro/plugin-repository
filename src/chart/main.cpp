@@ -30,9 +30,6 @@ int main(int argc, char* argv[]){
         window.resize(600, 400);
         window.setWindowTitle("Chart");
         window.setAutoFillBackground(true);
-        QPalette palette = window.palette();
-        palette.setColor(QPalette::Window, Qt::yellow);
-        window.setPalette(palette);
         auto* layout = new QVBoxLayout();
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);

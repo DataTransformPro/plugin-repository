@@ -7,7 +7,10 @@
 #include "MathUtil.h"
 
 
-const static int TICK_SIZE = 5;
+static constexpr int TICK_SIZE = 5;
+static constexpr int BAR_GAP = 20;
+static constexpr int BAR_PLOT_LEFT_MARGIN = 10;
+static constexpr int BAR_PLOT_X_LABEL_GAP = 15;
 
 PlotWidget::PlotWidget(PlotType plot, QWidget* parent) :
     _plotType(plot), QWidget(parent){
@@ -38,7 +41,7 @@ void PlotWidget::barPlot2(){
     int plotWidth = rect().width();
     int plotHeight = rect().height();
     // Background
-    painter.fillRect(rect(), QColor(224, 236, 255));
+    //painter.fillRect(rect(), QColor(224, 236, 255));
 
     // establish size of values to label on y axis - this determines position of y axis
     SeriesSummaryPtr ySummary = _xDataSeries[0]->summary();
@@ -69,9 +72,9 @@ void PlotWidget::barPlot2(){
 void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine){
     int bars = values->size();
 
-    double margin = 10;
+    double margin = BAR_PLOT_LEFT_MARGIN;
     double barStart = (xLine.length() - margin) / bars;
-    double barWidth = barStart - 10;
+    double barWidth = barStart - BAR_GAP;
     painter.setBrush(Qt::blue);
 
     const auto& labels = _xLabels[0];
@@ -107,7 +110,7 @@ void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, d
     QString text = QString::fromStdString(label);
     double textWidth = painter.fontMetrics().horizontalAdvance(text);
     double middleBar = barX + (barWidth / 2) - (textWidth / 2);
-    painter.drawText(middleBar, barY + 14, text);
+    painter.drawText(middleBar, barY + BAR_PLOT_X_LABEL_GAP, text);
 }
 
 /**
