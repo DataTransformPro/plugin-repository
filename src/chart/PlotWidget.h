@@ -39,7 +39,7 @@ private:
     void barPlot2();
     void scatterPlot();
 
-    void drawBars(QPainter& painter, const QRectF& rect, const DataSeriesPtr& values, const QLineF& xLine);
+    void drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine);
 
     void drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line, const std::vector<int>& ticks);
 

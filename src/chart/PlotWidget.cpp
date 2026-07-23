@@ -62,26 +62,38 @@ void PlotWidget::barPlot2(){
                      plotHeight - _plotMargin.bottom());
     _xAxis.setLine(&xAxisLine);
     painter.drawLine(xAxisLine);
-    drawBars(painter, rect(), _xDataSeries[0], xAxisLine);
+    double ppu = _yAxis.pixelsPerUnit();
+    drawBars(painter, ppu, _xDataSeries[0], xAxisLine);
 }
 
-void PlotWidget::drawBars(QPainter& painter, const QRectF& rect, const DataSeriesPtr& values, const QLineF& xLine){
+void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine){
     int bars = values->size();
 
     int margin = 30;
-    double width = rect.width();
-    double height = rect.height();
-    int barWidth = (width - (2 * margin)) / bars;
-
-    // Draw Bars
+    double width = xLine.length();
+    int barWidth = (width - margin) / bars;
     painter.setBrush(Qt::blue);
-    for (int i = 0; i < bars; ++i) {
-        double barHeight = static_cast<double>(values[i]) / 100 * (height - 2 * margin));
-        double x = margin + (i * barWidth);
-        double y = height - margin - barHeight;
 
-        painter.drawRect(x + 5, y, barWidth - 10, barHeight);
+    if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(values)) {
+        // Draw Bars
+        for (int i = 0; i < bars; ++i) {
+            double barHeight = ((*intSeries)[i] * ppu);
+            double x = xLine.x1() + margin + (i * barWidth);
+            double y = xLine.y1() - barHeight;
+            painter.drawRect(x, y, barWidth - 10, barHeight);
+        }
+
+    } else if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(values)) {
+        // Draw Bars
+        for (int i = 0; i < bars; ++i) {
+            double barHeight = ((*dblSeries)[i] * ppu);
+            double x = xLine.x1() + margin + (i * barWidth);
+            double y = xLine.y1() - barHeight;
+            painter.drawRect(x, y, barWidth - 10, barHeight);
+        }
     }
+
+
 }
 
 /**
