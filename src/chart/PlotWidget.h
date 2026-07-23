@@ -40,7 +40,7 @@ private:
 
     void drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine);
 
-    void drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label);
+    static void drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label);
 
     void drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line, const std::vector<int>& ticks);
 

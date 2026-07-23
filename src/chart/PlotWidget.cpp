@@ -69,9 +69,10 @@ void PlotWidget::barPlot2(){
 void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine){
     int bars = values->size();
 
-    int margin = 30;
+    int margin = 10;
     double width = xLine.length();
     double barStart = ((width - margin) / bars);
+    double barWidth = barStart - 10;
     painter.setBrush(Qt::blue);
 
     auto labels = _xLabels[0];
@@ -82,9 +83,9 @@ void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& va
             double barHeight = ((*intSeries)[i] * ppu);
             double x = xLine.x1() + margin + (i * barStart);
             double y = xLine.y1() - barHeight;
-            painter.drawRect(x, y, barStart - 10, barHeight);
+            painter.drawRect(x, y, barWidth, barHeight);
 
-            drawBarPlotLabel(painter, x , xLine.y1(), barStart - 10, labels[i]);
+            drawBarPlotLabel(painter, x , xLine.y1(), barWidth, labels[i]);
         }
 
     } else if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(values)) {
@@ -93,9 +94,9 @@ void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& va
             double barHeight = ((*dblSeries)[i] * ppu);
             double x = xLine.x1() + margin + (i * barStart);
             double y = xLine.y1() - barHeight;
-            painter.drawRect(x, y, barStart - 10, barHeight);
+            painter.drawRect(x, y, barWidth, barHeight);
 
-            drawBarPlotLabel(painter, x , xLine.y1(), barStart - 10, labels[i]);
+            drawBarPlotLabel(painter, x , xLine.y1(), barWidth, labels[i]);
         }
     }
 }
@@ -109,10 +110,11 @@ void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& va
  * @param label
  */
 void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label){
-    double  middleBar = barX + (barWidth / 2);
-    painter.drawText(middleBar, barY + 10, QString::fromStdString(label));
+    QString text = QString::fromStdString(label);
+    double textWidth = painter.fontMetrics().horizontalAdvance(text);
+    double middleBar = barX + (barWidth / 2) - (textWidth / 2);
+    painter.drawText(middleBar, barY + 14, text);
 }
-
 
 /**
  * Used to determine the number of digits to display on an axis
