@@ -35,7 +35,6 @@ protected:
 private:
     static int axisDigits(double n);
     void barPlot();
-    void barPlot2();
     void scatterPlot();
 
     void drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine);
