@@ -22,7 +22,9 @@ void initButtonPanel(QWidget* parent, QApplication* app){
     parent->layout()->addWidget(buttonPanel);
 
 }
-int main(int argc, char* argv[]){
+
+
+int barPlot(int argc, char* argv[]){
     try {
         QApplication app(argc, argv);
 
@@ -55,4 +57,7 @@ int main(int argc, char* argv[]){
     }catch (const std::exception& e) {
         std::cerr << e.what() << std::endl;
     }
+}
+int main(int argc, char* argv[]){
+    return barPlot(argc, argv);
 }
