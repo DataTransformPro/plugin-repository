@@ -6,7 +6,7 @@ BasedOnStyle: Google
 IndentWidth: 4
 
 # Set maximum column width before forcing a line wrap
-ColumnLimit: 100
+ColumnLimit: 140
 
 # Align pointers to the left (e.g., int* p instead of int *p)
 PointerAlignment: Left

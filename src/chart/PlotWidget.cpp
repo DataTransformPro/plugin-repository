@@ -10,6 +10,7 @@ static constexpr int TICK_SIZE = 5;
 static constexpr int BAR_GAP = 20;
 static constexpr int BAR_PLOT_LEFT_MARGIN = 10;
 static constexpr int BAR_PLOT_X_LABEL_GAP = 15;
+static constexpr int SCATTER_POINT_RADIUS = 4;
 
 PlotWidget::PlotWidget(PlotType plot, QWidget* parent) : _plotType(plot), QWidget(parent) {}
 
@@ -26,8 +27,7 @@ void PlotWidget::paintEvent(QPaintEvent* event) {
     QWidget::paintEvent(event);
 }
 
-void PlotWidget::addDataSeries(AxisType axis, const std::vector<std::string>& labels,
-                               const DataSeriesPtr& series) {
+void PlotWidget::addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series) {
     switch (axis) {
         case AxisType::X:
             _xDataSeries.push_back(series);
@@ -86,8 +86,7 @@ void PlotWidget::barPlot() {
     drawBars(painter, ppu, _xDataSeries[0], xAxisLine);
 }
 
-void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values,
-                          const QLineF& xLine) {
+void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine) const {
     int bars = values->size();
 
     double margin = BAR_PLOT_LEFT_MARGIN;
@@ -124,8 +123,7 @@ void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& va
  * @param barWidth
  * @param label
  */
-void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth,
-                                  const std::string& label) {
+void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label) {
     QString text = QString::fromStdString(label);
     double textWidth = painter.fontMetrics().horizontalAdvance(text);
     double middleBar = barX + (barWidth / 2) - (textWidth / 2);
@@ -137,33 +135,68 @@ void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, d
  * @param n
  * @return roughly analogous to log10 of n
  */
-int PlotWidget::axisDigits(double n) {
-    return static_cast<int>(std::abs(std::floor(std::log10(n)))) + 1;
-}
+int PlotWidget::axisDigits(double n) { return static_cast<int>(std::abs(std::floor(std::log10(n)))) + 1; }
 
 void PlotWidget::scatterPlot() {
-    // QPainter painter(this);
-    // painter.setRenderHint(QPainter::Antialiasing);
-    // int plotWidth = rect().width();
-    // int plotHeight = rect().height();
-    // // Background
-    // painter.fillRect(rect(), QColor(224, 236, 255));
-    //
-    // // Y axis on left
-    // QLineF yAxisLine(_plotMargin, _plotMargin, _plotMargin, plotHeight -
-    // _plotMargin); painter.drawLine(yAxisLine); SeriesSummaryPtr ySummary =
-    // _yDataSeries[0]->summary(); std::vector<int> yTicks =
-    // generateTicks(yAxisLine); drawTicks(painter, 1.2, yAxisLine, yTicks);
-    //
-    // // X axis on bottom
-    // QLine xAxisLine(_plotMargin, plotHeight - _plotMargin, plotWidth -
-    // _plotMargin, plotHeight - _plotMargin); painter.drawLine(xAxisLine);
-    // SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    int plotWidth = rect().width();
+    int plotHeight = rect().height();
+
+    SeriesSummaryPtr ySummary = _yDataSeries[0]->summary();
+
+    int digits = axisDigits(ySummary->max);
+
+    // Y axis on left - is actually values
+    int left = _plotMargin.left() + digits * 5;
+
+    // Y axis on left
+    QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
+
+    _yAxis.setLine(&yAxisLine);
+    _yAxis.setSummary(ySummary);
+    painter.drawLine(yAxisLine);
+    std::vector<int> yTicks = _yAxis.ticks();
+    std::vector<double> yTickValues = _yAxis.tickValues();
+
+    drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
+
+
+    // X axis on bottom
+    int bottomY = plotHeight - _plotMargin.bottom();
+    QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
+    painter.drawLine(xAxisLine);
+    SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
+    _xAxis.setLine(&xAxisLine);
+    _xAxis.setSummary(xSummary);
+    double xPpu = _xAxis.pixelsPerUnit();
+    digits = axisDigits(xSummary->max);
+    std::vector<int> xTicks = _xAxis.ticks();
+    std::vector<double> xTickValues = _xAxis.tickValues();
+    drawHorizontalTicks(painter, xTickValues, _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
+
+    double yPpu = _yAxis.pixelsPerUnit();
+    auto valueAt = [](const DataSeriesPtr& series, int i) -> double {
+        if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(series)) {
+            return (*intSeries)[i];
+        }
+        if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(series)) {
+            return (*dblSeries)[i];
+        }
+        return 0.0;
+    };
+
+    painter.setBrush(Qt::blue);
+    int points = static_cast<int>(_xDataSeries[0]->size());
+    for (int i = 0; i < points; ++i) {
+        double x = xAxisLine.x1() + valueAt(_xDataSeries[0], i) * xPpu;
+        double y = xAxisLine.y1() - valueAt(_yDataSeries[0], i) * yPpu;
+        painter.drawEllipse(QPointF(x, y), SCATTER_POINT_RADIUS, SCATTER_POINT_RADIUS);
+    }
 }
 
-void PlotWidget::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues,
-                                   int decimalPlaces, int digits, const QLineF& line,
-                                   const std::vector<int>& ticks) {
+void PlotWidget::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits,
+                                   const QLineF& line, const std::vector<int>& ticks) {
     painter.setPen(QColor(100, 100, 100));
     double startY = line.p2().y();
     double x = line.p2().x();
@@ -171,7 +204,20 @@ void PlotWidget::drawVerticalTicks(QPainter& painter, const std::vector<double>&
     for (size_t i = 0; i < ticks.size(); ++i) {
         int tick = ticks[i];
         painter.drawLine(x, startY - tick, x - TICK_SIZE, startY - tick);
-        painter.drawText(x - 10 - (digits * 8), startY - tick + 4,
-                         QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawText(x - 10 - (digits * 8), startY - tick + 4, QString::number(tickValues[i], 'f', decimalPlaces));
+    }
+}
+
+void PlotWidget::drawHorizontalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits,
+                                   const QLineF& line, const std::vector<int>& ticks) {
+    painter.setPen(QColor(100, 100, 100));
+    double startX = line.p1().x();
+    double y = line.p1().y();
+
+    for (size_t i = 0; i < ticks.size(); ++i) {
+        int tick = ticks[i];
+        double x = startX + tick;
+        painter.drawLine(x, y, x, y + TICK_SIZE);
+        painter.drawText(x - (digits * 4), y + TICK_SIZE + BAR_PLOT_X_LABEL_GAP, QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }

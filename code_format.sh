@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Format all C++ sources in src/ and test/ using clang-format (K&R brace style).
+# Format all C++ sources in src/ and test/ using clang-format
 set -euo pipefail
 
 if ! command -v clang-format &> /dev/null; then
@@ -10,7 +10,7 @@ fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 find "$REPO_ROOT/src" "$REPO_ROOT/test" \
-    \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.cc' -o -name '*.cxx' \) \
+    \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) \
     -print0 | xargs -0 clang-format -i -style=file
 
-echo "Formatted C++ sources in src/ and test/ (K&R brace style)."
+echo "Formatted C++ source"

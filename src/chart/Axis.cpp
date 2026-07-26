@@ -11,9 +11,7 @@ Axis::Axis() {}
 
 Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {}
 
-Axis::Axis(Axis&& other) noexcept : _line(other._line), _summary(std::move(other._summary)) {
-    other._line = nullptr;
-}
+Axis::Axis(Axis&& other) noexcept : _line(other._line), _summary(std::move(other._summary)) { other._line = nullptr; }
 
 Axis& Axis::operator=(Axis&& other) noexcept {
     if (this != &other) {

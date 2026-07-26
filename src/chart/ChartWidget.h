@@ -23,8 +23,7 @@ class ChartWidget : public QWidget {
 
     void addPlot(PlotWidget* plot);
 
-    void addDataSeries(AxisType axis, const std::vector<std::string>& labels,
-                       const DataSeriesPtr& series) const;
+    void addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series) const;
 
     void addDataSeries(AxisType axis, const DataSeriesPtr& series) const;
 

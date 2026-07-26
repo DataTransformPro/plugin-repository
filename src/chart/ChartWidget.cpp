@@ -30,8 +30,7 @@ void ChartWidget::addPlot(PlotWidget* plot) {
     _mainLayout->addLayout(plotLayout, STRETCH);
 }
 
-void ChartWidget::addDataSeries(AxisType axis, const std::vector<std::string>& labels,
-                                const DataSeriesPtr& series) const {
+void ChartWidget::addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series) const {
     if (_plot != nullptr) {
         _plot->addDataSeries(axis, labels, series);
     }

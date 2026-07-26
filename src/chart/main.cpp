@@ -91,4 +91,4 @@ int scatterPlot(int argc, char* argv[]) {
     }
 }
 
-int main(int argc, char* argv[]) { return barPlot(argc, argv); }
+int main(int argc, char* argv[]) { return scatterPlot(argc, argv); }

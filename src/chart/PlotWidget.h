@@ -27,8 +27,7 @@ class PlotWidget : public QWidget {
     PlotWidget(PlotType plot, QWidget* parent = nullptr);
     ~PlotWidget() override = default;
 
-    void addDataSeries(AxisType axis, const std::vector<std::string>& labels,
-                       const DataSeriesPtr& series);
+    void addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series);
 
     void addDataSeries(AxisType axis, const DataSeriesPtr& series);
 
@@ -40,13 +39,14 @@ class PlotWidget : public QWidget {
     void barPlot();
     void scatterPlot();
 
-    void drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine);
+    void drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine) const;
 
-    static void drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth,
-                                 const std::string& label);
+    static void drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label);
 
-    void drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues,
-                           int decimalPlaces, int digits, const QLineF& line,
+    void drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
+                           const std::vector<int>& ticks);
+
+    void drawHorizontalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
                            const std::vector<int>& ticks);
 
     PlotWidget(const PlotWidget&) = delete;
