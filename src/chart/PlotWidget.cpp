@@ -12,6 +12,8 @@ static constexpr int BAR_PLOT_LEFT_MARGIN = 10;
 static constexpr int BAR_PLOT_X_LABEL_GAP = 15;
 static constexpr int SCATTER_POINT_RADIUS = 4;
 
+static const Qt::GlobalColor SCATTER_POINT_COLOUR = Qt::blue;
+
 PlotWidget::PlotWidget(PlotType plot, QWidget* parent) : _plotType(plot), QWidget(parent) {}
 
 void PlotWidget::paintEvent(QPaintEvent* event) {
@@ -169,13 +171,13 @@ void PlotWidget::scatterPlot() {
     SeriesSummaryPtr xSummary = _xDataSeries[0]->summary();
     _xAxis.setLine(&xAxisLine);
     _xAxis.setSummary(xSummary);
-    double xPpu = _xAxis.pixelsPerUnit();
+    double xPPU = _xAxis.pixelsPerUnit();
     digits = axisDigits(xSummary->max);
     std::vector<int> xTicks = _xAxis.ticks();
     std::vector<double> xTickValues = _xAxis.tickValues();
     drawHorizontalTicks(painter, xTickValues, _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
 
-    double yPpu = _yAxis.pixelsPerUnit();
+    double yPPU = _yAxis.pixelsPerUnit();
     auto valueAt = [](const DataSeriesPtr& series, int i) -> double {
         if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(series)) {
             return (*intSeries)[i];
@@ -186,11 +188,11 @@ void PlotWidget::scatterPlot() {
         return 0.0;
     };
 
-    painter.setBrush(Qt::blue);
+    painter.setBrush(SCATTER_POINT_COLOUR);
     int points = static_cast<int>(_xDataSeries[0]->size());
     for (int i = 0; i < points; ++i) {
-        double x = xAxisLine.x1() + valueAt(_xDataSeries[0], i) * xPpu;
-        double y = xAxisLine.y1() - valueAt(_yDataSeries[0], i) * yPpu;
+        double x = xAxisLine.x1() + valueAt(_xDataSeries[0], i) * xPPU;
+        double y = xAxisLine.y1() - valueAt(_yDataSeries[0], i) * yPPU;
         painter.drawEllipse(QPointF(x, y), SCATTER_POINT_RADIUS, SCATTER_POINT_RADIUS);
     }
 }
