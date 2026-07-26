@@ -1,0 +1,21 @@
+---
+# Predefined style to fall back on or extend
+BasedOnStyle: Google
+
+# Number of spaces to use for indentation
+IndentWidth: 4
+
+# Set maximum column width before forcing a line wrap
+ColumnLimit: 100
+
+# Align pointers to the left (e.g., int* p instead of int *p)
+PointerAlignment: Left
+
+# Indent case labels inside switch blocks
+IndentCaseLabels: true
+
+# Keep braces on the same line for blocks, functions, and classes
+BreakBeforeBraces: Attach
+
+# Sort #include directives alphabetically
+SortIncludes: Never
