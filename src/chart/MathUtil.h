@@ -3,7 +3,7 @@
 #define DTP_MATHUTIL_H
 
 namespace dtp {
-    double roundUpToPowerOf10(double num);
+double roundUpToPowerOf10(double num);
 }
 
-#endif //DTP_MATHUTIL_H
+#endif  // DTP_MATHUTIL_H
