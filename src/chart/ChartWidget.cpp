@@ -39,6 +39,12 @@ void ChartWidget::addDataSeries(AxisType axis, const std::vector<std::string>& l
     }
 }
 
+void ChartWidget::addDataSeries(AxisType axis,const DataSeriesPtr& series) const{
+    if (_plot != nullptr) {
+        _plot->addDataSeries(axis, series);
+    }
+}
+
 void ChartWidget::showEvent(QShowEvent* event){
     QPalette palette = this->palette();
     //palette.setColor(QPalette::Window, QColor(190, 0, 0));

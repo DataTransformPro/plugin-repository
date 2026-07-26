@@ -5,6 +5,7 @@
 enum class PlotType {
     Line,
     Bar,
+    Scatter,
     KernelDensity
 };
 

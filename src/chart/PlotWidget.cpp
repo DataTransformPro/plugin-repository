@@ -34,6 +34,17 @@ void PlotWidget::addDataSeries(AxisType axis, const std::vector<std::string>& la
     }
 }
 
+void PlotWidget::addDataSeries(AxisType axis, const DataSeriesPtr& series){
+    switch (axis) {
+        case AxisType::X:
+            _xDataSeries.push_back(series);
+            break;
+        case AxisType::Y:
+            _yDataSeries.push_back(series);
+            break;
+    }
+}
+
 
 void PlotWidget::barPlot(){
     QPainter painter(this);

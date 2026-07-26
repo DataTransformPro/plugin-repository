@@ -30,7 +30,7 @@ int barPlot(int argc, char* argv[]){
 
         QWidget window;
         window.resize(600, 400);
-        window.setWindowTitle("Chart");
+        window.setWindowTitle("Bar Plot");
         window.setAutoFillBackground(true);
         auto* layout = new QVBoxLayout();
         layout->setContentsMargins(0, 0, 0, 0);
@@ -58,6 +58,43 @@ int barPlot(int argc, char* argv[]){
         std::cerr << e.what() << std::endl;
     }
 }
+
+int scatterPlot(int argc, char* argv[]){
+    try {
+        QApplication app(argc, argv);
+
+        QWidget window;
+        window.resize(600, 400);
+        window.setWindowTitle("Scatter Plot");
+        window.setAutoFillBackground(true);
+        auto* layout = new QVBoxLayout();
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(0);
+        window.setLayout(layout);
+        auto* chartWidget = new ChartWidget("Scatter Plot", &window);
+
+        std::vector dataX = {7, 17, 25, 26, 26, 33, 44, 46, 61, 73};
+        DataSeriesPtr seriesX = std::make_shared<DataSeries<int>>(dataX);
+
+        std::vector dataY = {15, 27, 57, 62, 64, 70, 74, 77, 81, 81};
+        DataSeriesPtr seriesY= std::make_shared<DataSeries<int>>(dataY);
+
+        auto* plotWidget = new PlotWidget(PlotType::Scatter);
+        chartWidget->addPlot(plotWidget);
+
+        chartWidget->addDataSeries(AxisType::X, seriesX);
+        chartWidget->addDataSeries(AxisType::Y, seriesY);
+
+        layout->addWidget(chartWidget, 1);
+        initButtonPanel(&window, &app);
+        window.show();
+        return app.exec();
+    }catch (const std::exception& e) {
+        std::cerr << e.what() << std::endl;
+    }
+}
+
+
 int main(int argc, char* argv[]){
     return barPlot(argc, argv);
 }

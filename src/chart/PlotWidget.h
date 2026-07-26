@@ -29,6 +29,8 @@ public:
 
     void addDataSeries(AxisType axis, const std::vector<std::string>& labels, const DataSeriesPtr& series);
 
+    void addDataSeries(AxisType axis, const DataSeriesPtr& series);
+
 protected:
     void paintEvent(QPaintEvent* event) override;
 
