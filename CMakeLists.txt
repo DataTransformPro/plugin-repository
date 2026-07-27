@@ -19,15 +19,18 @@ add_executable(chart_code
         src/chart/main.cpp
         src/chart/ChartWidget.cpp
         src/chart/ChartWidget.h
-        src/chart/PlotWidget.cpp
-        src/chart/PlotWidget.h
+        src/chart/Plot.cpp
+        src/chart/Plot.h
         src/chart/DataSeries.h
         src/chart/Axis.h
-        src/chart/PlotType.h
         src/chart/SeriesSummary.h
         src/chart/Axis.cpp
         src/chart/MathUtil.h
         src/chart/MathUtil.cpp
+        src/chart/BarPlot.cpp
+        src/chart/BarPlot.h
+        src/chart/ScatterPlot.cpp
+        src/chart/ScatterPlot.h
 )
 
 target_link_libraries(chart_code

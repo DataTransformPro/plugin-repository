@@ -1,3 +1,5 @@
+#include "BarPlot.h"
+
 #include <QApplication>
 #include <QLayout>
 #include <QPalette>
@@ -7,6 +9,7 @@
 #include <iostream>
 
 #include "ChartWidget.h"
+#include "ScatterPlot.h"
 
 void initButtonPanel(QWidget* parent, QApplication* app) {
     auto* buttonPanel = new QWidget(parent);
@@ -32,10 +35,10 @@ ChartWidget* buildBarPlot() {
     // DataSeriesPtr series = std::make_shared<DataSeries<double>>(data);
 
     std::vector<std::string> names = {"Tom", "Adam", "Paul", "Kathy", "Serge"};
-    auto* plotWidget = new PlotWidget(PlotType::Bar);
+    auto* plotWidget = new BarPlot();
     chartWidget->addPlot(plotWidget);
 
-    chartWidget->addDataSeries(AxisType::X, names, series);
+    plotWidget->addDataSeries(names, series);
 
     return chartWidget;
 }
@@ -49,11 +52,11 @@ ChartWidget* buildScatterPlot() {
     std::vector dataY = {15, 27, 57, 62, 64, 70, 74, 77, 81, 81};
     DataSeriesPtr seriesY = std::make_shared<DataSeries<int>>(dataY);
 
-    auto* plotWidget = new PlotWidget(PlotType::Scatter);
+    auto* plotWidget = new ScatterPlot();
     chartWidget->addPlot(plotWidget);
 
-    chartWidget->addDataSeries(AxisType::X, seriesX);
-    chartWidget->addDataSeries(AxisType::Y, seriesY);
+    plotWidget->addDataSeries(AxisType::X, seriesX);
+    plotWidget->addDataSeries(AxisType::Y, seriesY);
 
     return chartWidget;
 }
