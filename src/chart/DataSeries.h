@@ -16,6 +16,9 @@ class DataSeriesBase {
     virtual size_t size() const = 0;
 
     virtual SeriesSummaryPtr summary() = 0;
+
+    // value at index, widened to double regardless of the underlying series type
+    virtual double valueAt(size_t index) const = 0;
 };
 
 typedef std::shared_ptr<DataSeriesBase> DataSeriesPtr;
@@ -46,6 +49,13 @@ class DataSeries : public DataSeriesBase {
     }
 
     size_t size() const override { return _values.size(); }
+
+    double valueAt(size_t index) const override {
+        if (index >= _values.size()) {
+            throw std::out_of_range("Index out of range");
+        }
+        return static_cast<double>(_values[index]);
+    }
 
     SeriesSummaryPtr summary() override {
         SeriesSummaryPtr summary = std::make_shared<SeriesSummary>();

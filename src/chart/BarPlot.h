@@ -8,7 +8,6 @@
 class BarPlot : public Plot {
     DataSeriesPtr _data;
     std::vector<std::string> _labels;
-    Axis _xAxis;
     Axis _yAxis;
 
    public:
