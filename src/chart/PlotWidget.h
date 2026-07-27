@@ -7,6 +7,8 @@
 #include "DataSeries.h"
 #include "PlotType.h"
 
+#include <QPainter>
+
 /**
  * Actual plot of chart. Includes Any Axes
  */
@@ -16,6 +18,7 @@ class PlotWidget : public QWidget {
     std::vector<DataSeriesPtr> _yDataSeries;
     std::vector<std::vector<std::string>> _xLabels;
     std::vector<std::vector<std::string>> _yLabels;
+    QPainter _painter;
     Axis _xAxis;
     Axis _yAxis;
     PlotType _plotType = PlotType::Bar;

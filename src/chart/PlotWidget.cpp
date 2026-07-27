@@ -12,7 +12,7 @@ static constexpr int BAR_PLOT_LEFT_MARGIN = 10;
 static constexpr int BAR_PLOT_X_LABEL_GAP = 15;
 static constexpr int SCATTER_POINT_RADIUS = 4;
 
-static const Qt::GlobalColor SCATTER_POINT_COLOUR = Qt::blue;
+static constexpr Qt::GlobalColor SCATTER_POINT_COLOUR = Qt::blue;
 
 PlotWidget::PlotWidget(PlotType plot, QWidget* parent) : _plotType(plot), QWidget(parent) {}
 
@@ -23,6 +23,10 @@ void PlotWidget::paintEvent(QPaintEvent* event) {
             break;
         case PlotType::Bar:
             barPlot();
+            break;
+        case PlotType::Line:
+            break;
+        case PlotType::KernelDensity:
             break;
     }
 
@@ -58,8 +62,6 @@ void PlotWidget::barPlot() {
     painter.setRenderHint(QPainter::Antialiasing);
     int plotWidth = rect().width();
     int plotHeight = rect().height();
-    // Background
-    // painter.fillRect(rect(), QColor(224, 236, 255));
 
     // establish size of values to label on y axis - this determines position of y
     // axis
@@ -87,57 +89,6 @@ void PlotWidget::barPlot() {
     double ppu = _yAxis.pixelsPerUnit();
     drawBars(painter, ppu, _xDataSeries[0], xAxisLine);
 }
-
-void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine) const {
-    int bars = values->size();
-
-    double margin = BAR_PLOT_LEFT_MARGIN;
-    double barStart = (xLine.length() - margin) / bars;
-    double barWidth = barStart - BAR_GAP;
-    painter.setBrush(Qt::blue);
-
-    const auto& labels = _xLabels[0];
-
-    auto drawBar = [&](double value, int i) {
-        double barHeight = value * ppu;
-        double x = xLine.x1() + margin + (i * barStart);
-        double y = xLine.y1() - barHeight;
-        painter.drawRect(x, y, barWidth, barHeight);
-        drawBarPlotLabel(painter, x, xLine.y1(), barWidth, labels[i]);
-    };
-
-    if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(values)) {
-        for (int i = 0; i < bars; ++i) {
-            drawBar((*intSeries)[i], i);
-        }
-    } else if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(values)) {
-        for (int i = 0; i < bars; ++i) {
-            drawBar((*dblSeries)[i], i);
-        }
-    }
-}
-
-/**
- *
- * @param painter Align text underneath bar plot
- * @param barX
- * @param barY
- * @param barWidth
- * @param label
- */
-void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label) {
-    QString text = QString::fromStdString(label);
-    double textWidth = painter.fontMetrics().horizontalAdvance(text);
-    double middleBar = barX + (barWidth / 2) - (textWidth / 2);
-    painter.drawText(middleBar, barY + BAR_PLOT_X_LABEL_GAP, text);
-}
-
-/**
- * Used to determine the number of digits to display on an axis
- * @param n
- * @return roughly analogous to log10 of n
- */
-int PlotWidget::axisDigits(double n) { return static_cast<int>(std::abs(std::floor(std::log10(n)))) + 1; }
 
 void PlotWidget::scatterPlot() {
     QPainter painter(this);
@@ -196,6 +147,58 @@ void PlotWidget::scatterPlot() {
         painter.drawEllipse(QPointF(x, y), SCATTER_POINT_RADIUS, SCATTER_POINT_RADIUS);
     }
 }
+
+void PlotWidget::drawBars(QPainter& painter, double ppu, const DataSeriesPtr& values, const QLineF& xLine) const {
+    int bars = values->size();
+
+    double margin = BAR_PLOT_LEFT_MARGIN;
+    double barStart = (xLine.length() - margin) / bars;
+    double barWidth = barStart - BAR_GAP;
+    painter.setBrush(Qt::blue);
+
+    const auto& labels = _xLabels[0];
+
+    auto drawBar = [&](double value, int i) {
+        double barHeight = value * ppu;
+        double x = xLine.x1() + margin + (i * barStart);
+        double y = xLine.y1() - barHeight;
+        painter.drawRect(x, y, barWidth, barHeight);
+        drawBarPlotLabel(painter, x, xLine.y1(), barWidth, labels[i]);
+    };
+
+    if (auto intSeries = std::dynamic_pointer_cast<DataSeries<int>>(values)) {
+        for (int i = 0; i < bars; ++i) {
+            drawBar((*intSeries)[i], i);
+        }
+    } else if (auto dblSeries = std::dynamic_pointer_cast<DataSeries<double>>(values)) {
+        for (int i = 0; i < bars; ++i) {
+            drawBar((*dblSeries)[i], i);
+        }
+    }
+}
+
+/**
+ *
+ * @param painter Align text underneath bar plot
+ * @param barX
+ * @param barY
+ * @param barWidth
+ * @param label
+ */
+void PlotWidget::drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label) {
+    QString text = QString::fromStdString(label);
+    double textWidth = painter.fontMetrics().horizontalAdvance(text);
+    double middleBar = barX + (barWidth / 2) - (textWidth / 2);
+    painter.drawText(middleBar, barY + BAR_PLOT_X_LABEL_GAP, text);
+}
+
+/**
+ * Used to determine the number of digits to display on an axis
+ * @param n
+ * @return roughly analogous to log10 of n
+ */
+int PlotWidget::axisDigits(double n) { return static_cast<int>(std::abs(std::floor(std::log10(n)))) + 1; }
+
 
 void PlotWidget::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits,
                                    const QLineF& line, const std::vector<int>& ticks) {
