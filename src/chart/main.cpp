@@ -9,6 +9,7 @@
 #include <iostream>
 
 #include "ChartWidget.h"
+#include "CurvedLinePlot.h"
 #include "ScatterPlot.h"
 
 void initButtonPanel(QWidget* parent, QApplication* app) {
@@ -61,6 +62,24 @@ ChartWidget* buildScatterPlot() {
     return chartWidget;
 }
 
+ChartWidget* buildCurvedLinePlot() {
+    auto* chartWidget = new ChartWidget("Curved Line Plot");
+
+    std::vector dataX = {-0.493,-0.475,-0.457,-0.44,-0.422,-0.405,-0.387,-0.369,-0.352,-0.334,-0.317,-0.299,-0.282,-0.264,-0.246,-0.229,-0.211,-0.194,-0.176,-0.158};
+    DataSeriesPtr seriesX = std::make_shared<DataSeries<double>>(dataX);
+
+    std::vector dataY = {0.001,0.001,0.001,0.001,0.002,0.002,0.002,0.002,0.002,0.003,0.003,0.003,0.003,0.004,0.004,0.004,0.005,0.005,0.006,0.006};
+    DataSeriesPtr seriesY = std::make_shared<DataSeries<double>>(dataY);
+
+    auto* plotWidget = new CurvedLinePlot();
+    chartWidget->addPlot(plotWidget);
+
+    plotWidget->addDataSeries(AxisType::X, seriesX);
+    plotWidget->addDataSeries(AxisType::Y, seriesY);
+
+    return chartWidget;
+}
+
 int main(int argc, char* argv[]) {
     try {
         QApplication app(argc, argv);
@@ -77,6 +96,7 @@ int main(int argc, char* argv[]) {
         auto* tabs = new QTabWidget(&window);
         tabs->addTab(buildBarPlot(), "Bar Plot");
         tabs->addTab(buildScatterPlot(), "Scatter Plot");
+        tabs->addTab(buildCurvedLinePlot(), "Curved Line Plot");
 
         layout->addWidget(tabs, 1);
         initButtonPanel(&window, &app);

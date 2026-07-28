@@ -31,6 +31,8 @@ add_executable(chart_code
         src/chart/BarPlot.h
         src/chart/ScatterPlot.cpp
         src/chart/ScatterPlot.h
+        src/chart/CurvedLinePlot.cpp
+        src/chart/CurvedLinePlot.h
 )
 
 target_link_libraries(chart_code
