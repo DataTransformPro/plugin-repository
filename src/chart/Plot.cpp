@@ -38,4 +38,10 @@ void Plot::drawHorizontalTicks(QPainter& painter, const std::vector<double>& tic
     }
 }
 
-int Plot::axisDigits(double n) { return static_cast<int>(std::abs(std::floor(std::log10(n)))) + 1; }
+int Plot::axisDigits(double n) {
+    double magnitude = std::abs(n);
+    if (magnitude == 0.0) {
+        return 1;
+    }
+    return static_cast<int>(std::abs(std::floor(std::log10(magnitude)))) + 1;
+}

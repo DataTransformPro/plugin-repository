@@ -23,7 +23,7 @@ class BarPlot : public Plot {
     void paintEvent(QPaintEvent* event) override;
 
    private:
-    void drawBars(QPainter& painter, double ppu, const QLineF& xLine) const;
+    void drawBars(QPainter& painter, const QLineF& xLine) const;
 
     void drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label) const;
 

@@ -53,13 +53,12 @@ void BarPlot::paintEvent(QPaintEvent* event) {
     int bottomY = plotHeight - _plotMargin.bottom();
     QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
     painter.drawLine(xAxisLine);
-    double ppu = _yAxis.pixelsPerUnit();
-    drawBars(painter, ppu, xAxisLine);
+    drawBars(painter, xAxisLine);
 
     QWidget::paintEvent(event);
 }
 
-void BarPlot::drawBars(QPainter& painter, double ppu, const QLineF& xLine) const {
+void BarPlot::drawBars(QPainter& painter, const QLineF& xLine) const {
     int bars = static_cast<int>(_data->size());
     if (bars == 0) {
         return;
@@ -71,7 +70,7 @@ void BarPlot::drawBars(QPainter& painter, double ppu, const QLineF& xLine) const
     painter.setBrush(Qt::blue);
 
     for (int i = 0; i < bars; ++i) {
-        double barHeight = _data->valueAt(i) * ppu;
+        double barHeight = _yAxis.toPixelOffset(_data->valueAt(i));
         double x = xLine.x1() + margin + (i * barStart);
         double y = xLine.y1() - barHeight;
         painter.drawRect(x, y, barWidth, barHeight);

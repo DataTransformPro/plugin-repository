@@ -27,6 +27,10 @@ class Axis {
     // pixel count for unit value in summary data
     double pixelsPerUnit() const;
 
+    // pixel offset from the axis line's start for an arbitrary data-space value,
+    // accounting for a non-zero baseline when the summary's min is negative
+    double toPixelOffset(double value) const;
+
     // actual data-space value at each tick, in the same order as ticks() - round
     // numbers (multiples of the tick step), suitable for labelling directly
     std::vector<double> tickValues() const;
@@ -49,5 +53,10 @@ class Axis {
    private:
     double tickGap() const;
     int totalTicks() const;
+
+    // value that sits at the very start (pixel 0) of the axis line - 0 when the
+    // series is all non-negative (preserving the original zero-baseline axis),
+    // or the series' own minimum when it dips below zero
+    double baseline() const;
 };
 #endif  // DTP_AXIS_H

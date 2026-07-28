@@ -60,7 +60,7 @@ class DataSeries : public DataSeriesBase {
     SeriesSummaryPtr summary() override {
         SeriesSummaryPtr summary = std::make_shared<SeriesSummary>();
         summary->min = std::numeric_limits<double>::max();
-        summary->max = std::numeric_limits<double>::min();
+        summary->max = std::numeric_limits<double>::lowest();
         summary->n = _values.size();
         for (const auto& value : _values) {
             summary->min = std::min(summary->min, static_cast<double>(value));

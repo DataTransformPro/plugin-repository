@@ -62,20 +62,17 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     SeriesSummaryPtr xSummary = _xData->summary();
     _xAxis.setLine(&xAxisLine);
     _xAxis.setSummary(xSummary);
-    double xPPU = _xAxis.pixelsPerUnit();
     digits = axisDigits(xSummary->max);
     std::vector<int> xTicks = _xAxis.ticks();
     std::vector<double> xTickValues = _xAxis.tickValues();
     drawHorizontalTicks(painter, xTickValues, _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
 
-    double yPPU = _yAxis.pixelsPerUnit();
-
-    drawCurve(painter, xPPU, yPPU, xAxisLine);
+    drawCurve(painter, xAxisLine);
 
     QWidget::paintEvent(event);
 }
 
-void CurvedLinePlot::drawCurve(QPainter& painter, double xPPU, double yPPU, const QLineF& xLine) const {
+void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
     int points = static_cast<int>(_xData->size());
     if (points == 0) {
         return;
@@ -84,8 +81,8 @@ void CurvedLinePlot::drawCurve(QPainter& painter, double xPPU, double yPPU, cons
     std::vector<QPointF> plotPoints;
     plotPoints.reserve(points);
     for (int i = 0; i < points; ++i) {
-        double x = xLine.x1() + _xData->valueAt(i) * xPPU;
-        double y = xLine.y1() - _yData->valueAt(i) * yPPU;
+        double x = xLine.x1() + _xAxis.toPixelOffset(_xData->valueAt(i));
+        double y = xLine.y1() - _yAxis.toPixelOffset(_yData->valueAt(i));
         plotPoints.emplace_back(x, y);
     }
 

@@ -1,5 +1,7 @@
 #include "Axis.h"
 
+#include <algorithm>
+
 #include "MathUtil.h"
 
 // for highest tick, always leave this many pixels of fixed space at the top of
@@ -22,13 +24,18 @@ Axis& Axis::operator=(Axis&& other) noexcept {
     return *this;
 }
 
+double Axis::baseline() const {
+    assert(_summary != nullptr && "Axis must have a summary");
+    return std::min(0.0, _summary->min);
+}
+
 double Axis::tickGap() const {
     assert(_summary != nullptr && "Axis must have a summary");
-    return dtp::roundUpToPowerOf10(_summary->max) / 10;
+    return dtp::roundUpToPowerOf10(_summary->max - baseline()) / 10;
 }
 
 int Axis::totalTicks() const {
-    int ticks = static_cast<int>(std::ceil(_summary->max / tickGap()));
+    int ticks = static_cast<int>(std::ceil((_summary->max - baseline()) / tickGap()));
     if (ticks < 3)
         ticks = 4;
     else if (ticks > 10)
@@ -63,12 +70,15 @@ std::vector<int> Axis::ticks() {
     return ticks;
 }
 
+double Axis::toPixelOffset(double value) const { return (value - baseline()) * pixelsPerUnit(); }
+
 std::vector<double> Axis::tickValues() const {
     std::vector<double> values;
     double gap = tickGap();
     int total = totalTicks();
+    double base = baseline();
     for (int i = 1; i <= total; ++i) {
-        values.push_back(i * gap);
+        values.push_back(base + i * gap);
     }
     return values;
 }

@@ -20,7 +20,7 @@ class CurvedLinePlot : public Plot {
     void paintEvent(QPaintEvent* event) override;
 
    private:
-    void drawCurve(QPainter& painter, double xPPU, double yPPU, const QLineF& xLine) const;
+    void drawCurve(QPainter& painter, const QLineF& xLine) const;
 
     CurvedLinePlot(const CurvedLinePlot&) = delete;
     CurvedLinePlot(CurvedLinePlot&&) noexcept = delete;

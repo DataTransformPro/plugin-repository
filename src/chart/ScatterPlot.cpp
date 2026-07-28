@@ -61,19 +61,16 @@ void ScatterPlot::paintEvent(QPaintEvent* event) {
     SeriesSummaryPtr xSummary = _xData->summary();
     _xAxis.setLine(&xAxisLine);
     _xAxis.setSummary(xSummary);
-    double xPPU = _xAxis.pixelsPerUnit();
     digits = axisDigits(xSummary->max);
     std::vector<int> xTicks = _xAxis.ticks();
     std::vector<double> xTickValues = _xAxis.tickValues();
     drawHorizontalTicks(painter, xTickValues, _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
 
-    double yPPU = _yAxis.pixelsPerUnit();
-
     painter.setBrush(SCATTER_POINT_COLOUR);
     int points = static_cast<int>(_xData->size());
     for (int i = 0; i < points; ++i) {
-        double x = xAxisLine.x1() + _xData->valueAt(i) * xPPU;
-        double y = xAxisLine.y1() - _yData->valueAt(i) * yPPU;
+        double x = xAxisLine.x1() + _xAxis.toPixelOffset(_xData->valueAt(i));
+        double y = xAxisLine.y1() - _yAxis.toPixelOffset(_yData->valueAt(i));
         painter.drawEllipse(QPointF(x, y), SCATTER_POINT_RADIUS, SCATTER_POINT_RADIUS);
     }
     QWidget::paintEvent(event);
