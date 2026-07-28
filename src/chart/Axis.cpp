@@ -9,6 +9,11 @@
 // widget is resized
 static constexpr double TOP_GAP = 10.0;
 
+// fewest gridlines a chosen tick step should produce before falling back to a
+// finer step - matches totalTicks()'s own "raise to 4 if below this" floor,
+// so that clamp is only ever a last resort rather than the normal path
+static constexpr int MIN_NICE_TICKS = 3;
+
 Axis::Axis() {}
 
 Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {}
@@ -31,7 +36,20 @@ double Axis::baseline() const {
 
 double Axis::tickGap() const {
     assert(_summary != nullptr && "Axis must have a summary");
-    return dtp::roundUpToPowerOf10(_summary->max - baseline()) / 10;
+    double span = _summary->max - baseline();
+    double magnitude = dtp::roundUpToPowerOf10(span) / 10;
+
+    // prefer the coarsest "nice" step (a decade, or half/a fifth/a tenth of
+    // one) that still produces at least MIN_NICE_TICKS gridlines. Without
+    // this, a span that just clears a decade boundary (e.g. max == 10, whose
+    // decade-based gap is already 10) collapses to a single raw tick and gets
+    // padded out to 4x its actual size by totalTicks()'s minimum-tick clamp.
+    for (double candidate : {magnitude, magnitude / 2, magnitude / 5, magnitude / 10}) {
+        if (std::ceil(span / candidate) >= MIN_NICE_TICKS) {
+            return candidate;
+        }
+    }
+    return magnitude / 10;
 }
 
 int Axis::totalTicks() const {

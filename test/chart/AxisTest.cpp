@@ -40,12 +40,49 @@ TEST_CASE("axis - small doubles", "[Axis]") {
     REQUIRE(ticks[ticks.size() - 1] < lineEnd);  // last tick close to end of line
 }
 
-TEST_CASE("axis - total ticks clamped to a minimum of 4", "[Axis]") {
+TEST_CASE("axis - prefers a finer nice step over padding out a small range", "[Axis]") {
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    // max/tickGap = 15/10 = 1.5, so ceil() would give 2 ticks without clamping
+    // a decade-based gap of 10 would only need 2 ticks to cover 15 (below the
+    // minimum of 3), so a finer nice step (5) should be chosen instead of
+    // forcing 4 ticks at gap 10 (which would overshoot to 40)
     SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 15, 4);
+    Axis ax(&line, s);
+
+    std::vector<int> ticks = ax.ticks();
+    std::vector<double> values = ax.tickValues();
+    std::vector<double> expected = {5, 10, 15};
+    REQUIRE(values.size() == expected.size());
+    for (size_t i = 0; i < expected.size(); ++i) {
+        REQUIRE(values[i] == Catch::Approx(expected[i]));
+    }
+    REQUIRE(ticks.size() == 3);
+    REQUIRE(ax.tickCount() == 3);
+}
+
+TEST_CASE("axis - a max sitting exactly on a decade boundary does not overshoot the top tick", "[Axis]") {
+    // regression test: max == 10 previously produced a decade-based gap of 10,
+    // which only needs 1 tick to reach 10 - triggering the minimum-tick clamp
+    // and pushing the top tick out to 40, four times the actual data range
+    QLineF line;
+    line.setP1(QPointF(0, 0));
+    line.setP2(QPointF(1000, 0));
+    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(1, 10, 10);
+    Axis ax(&line, s);
+
+    std::vector<double> values = ax.tickValues();
+    REQUIRE(values.back() == Catch::Approx(10.0));
+}
+
+TEST_CASE("axis - totalTicks still clamps to a minimum of 4 for a degenerate zero-span series", "[Axis]") {
+    QLineF line;
+    line.setP1(QPointF(0, 0));
+    line.setP2(QPointF(1000, 0));
+    // every value identical and non-positive, so baseline() == min == max and
+    // the span is exactly 0 - no nice step can produce a real tick count, so
+    // totalTicks() falls back to its minimum-of-4 clamp
+    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(-5, -5, 3);
     Axis ax(&line, s);
 
     std::vector<int> ticks = ax.ticks();

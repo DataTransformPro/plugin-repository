@@ -53,6 +53,13 @@ ChartWidget* buildScatterPlot() {
     std::vector dataY = {15, 27, 57, 62, 64, 70, 74, 77, 81, 81};
     DataSeriesPtr seriesY = std::make_shared<DataSeries<int>>(dataY);
 
+    // std::vector dataX ={1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    // std::vector dataX = {-1, -2, -3, -4, -5, -6, -7, -8, -9, -10};
+    // DataSeriesPtr seriesX = std::make_shared<DataSeries<int>>(dataX);
+    //
+    // std::vector dataY = {-1, -2, -3, -4, -5, -6, -7, -8, -9, -10};
+    // DataSeriesPtr seriesY = std::make_shared<DataSeries<int>>(dataY);
+
     auto* plotWidget = new ScatterPlot();
     chartWidget->addPlot(plotWidget);
 

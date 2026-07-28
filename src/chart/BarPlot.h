@@ -29,7 +29,6 @@ class BarPlot : public Plot {
 
     BarPlot(const BarPlot&) = delete;
     BarPlot& operator=(const BarPlot&) = delete;
-
 };
 
 #endif  // DTP_BARPLOT_H
