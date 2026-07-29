@@ -14,6 +14,14 @@ find_package(Qt6 COMPONENTS
         Test
         REQUIRED)
 
+include(FetchContent)
+FetchContent_Declare(
+        plugin_api
+        GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
+        GIT_TAG 0.1
+)
+FetchContent_MakeAvailable(plugin_api)
+
 
 add_executable(chart_code
         src/chart/main.cpp
@@ -39,6 +47,7 @@ target_link_libraries(chart_code
         Qt::Core
         Qt::Widgets
         Qt::Gui
+        plugin_api
 )
 
 option(BUILD_TESTING "Build tests" ON)
