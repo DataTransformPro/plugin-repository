@@ -1,4 +1,4 @@
-#include "BarPlot.h"
+#include "../../src/chart/BarPlot.h"
 
 #include <QApplication>
 #include <QLayout>
@@ -8,9 +8,9 @@
 #include <QWidget>
 #include <iostream>
 
-#include "ChartWidget.h"
-#include "CurvedLinePlot.h"
-#include "ScatterPlot.h"
+#include "../../src/chart/ChartWidget.h"
+#include "../../src/chart/CurvedLinePlot.h"
+#include "../../src/chart/ScatterPlot.h"
 
 void initButtonPanel(QWidget* parent, QApplication* app) {
     auto* buttonPanel = new QWidget(parent);

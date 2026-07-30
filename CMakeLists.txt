@@ -24,7 +24,6 @@ FetchContent_MakeAvailable(plugin_api)
 
 
 add_executable(chart_code
-        src/chart/main.cpp
         src/chart/ChartWidget.cpp
         src/chart/ChartWidget.h
         src/chart/Plot.cpp
