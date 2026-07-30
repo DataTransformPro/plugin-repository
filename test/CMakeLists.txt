@@ -30,10 +30,18 @@ add_executable(run_chart_demo
         ${CHART_LIB_SOURCES}
 )
 
+add_executable(run_plugin_demo
+        runner/mainPluginPlots.cpp
+        ${CHART_LIB_SOURCES}
+)
+
 target_link_libraries(run_chart_demo PRIVATE
         ${CHART_QT_LIBS}
 )
 
+target_link_libraries(run_plugin_demo PRIVATE
+        ${CHART_QT_LIBS}
+)
 
 add_executable(chart_code_tests
         chart/TestMain.cpp
