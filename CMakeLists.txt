@@ -40,6 +40,10 @@ add_executable(chart_code
         src/chart/ScatterPlot.h
         src/chart/CurvedLinePlot.cpp
         src/chart/CurvedLinePlot.h
+        src/chart/ChartPlugin.cpp
+        src/chart/ChartPlugin.h
+        src/interface/WidgetPlugin.h
+        src/chart/main.cpp
 )
 
 target_link_libraries(chart_code
