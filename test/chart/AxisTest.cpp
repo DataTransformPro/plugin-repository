@@ -3,7 +3,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include "Axis.h"
+#include "../../src/chart/core/Axis.h"
 #include "catch2/matchers/catch_matchers.hpp"
 
 TEST_CASE("axis - more than 1", "[Axis]") {

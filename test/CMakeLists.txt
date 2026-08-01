@@ -1,22 +1,22 @@
 cmake_minimum_required(VERSION 4.2)
 
 set(CHART_LIB_SOURCES
-        ../src/chart/Axis.cpp
-        ../src/chart/Axis.h
-        ../src/chart/MathUtil.cpp
-        ../src/chart/MathUtil.h
-        ../src/chart/Plot.cpp
-        ../src/chart/Plot.h
-        ../src/chart/BarPlot.cpp
-        ../src/chart/BarPlot.h
-        ../src/chart/ScatterPlot.cpp
-        ../src/chart/ScatterPlot.h
-        ../src/chart/CurvedLinePlot.cpp
-        ../src/chart/CurvedLinePlot.h
-        ../src/chart/ChartWidget.cpp
-        ../src/chart/ChartWidget.h
-        ../src/chart/DataSeries.h
-        ../src/chart/SeriesSummary.h
+        ../src/chart/core/Axis.cpp
+        ../src/chart/core/Axis.h
+        ../src/chart/core/MathUtil.cpp
+        ../src/chart/core/MathUtil.h
+        ../src/chart/core/Plot.cpp
+        ../src/chart/core/Plot.h
+        ../src/chart/core/BarPlot.cpp
+        ../src/chart/core/BarPlot.h
+        ../src/chart/core/ScatterPlot.cpp
+        ../src/chart/core/ScatterPlot.h
+        ../src/chart/core/CurvedLinePlot.cpp
+        ../src/chart/core/CurvedLinePlot.h
+        ../src/chart/core/ChartWidget.cpp
+        ../src/chart/core/ChartWidget.h
+        ../src/chart/core/DataSeries.h
+        ../src/chart/core/SeriesSummary.h
 )
 
 set(CHART_QT_LIBS
@@ -57,7 +57,7 @@ add_executable(chart_code_tests
 )
 
 target_include_directories(chart_code_tests PRIVATE
-        ${CMAKE_SOURCE_DIR}/src/chart
+        ${CMAKE_SOURCE_DIR}/src/chart/core
 )
 
 target_link_libraries(chart_code_tests PRIVATE

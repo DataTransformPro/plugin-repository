@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include "Plot.h"
+#include "../../src/chart/core/Plot.h"
 
 namespace {
 // axisDigits() is protected, so expose it through a subclass for direct testing.

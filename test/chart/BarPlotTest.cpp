@@ -3,8 +3,8 @@
 #include <QPixmap>
 #include <stdexcept>
 
-#include "BarPlot.h"
-#include "DataSeries.h"
+#include "../../src/chart/core/BarPlot.h"
+#include "../../src/chart/core/DataSeries.h"
 
 TEST_CASE("BarPlot addDataSeries accepts labels and data of matching size", "[BarPlot]") {
     BarPlot plot;

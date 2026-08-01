@@ -2,8 +2,8 @@
 
 #include <QLabel>
 
-#include "BarPlot.h"
-#include "ChartWidget.h"
+#include "../../src/chart/core/BarPlot.h"
+#include "../../src/chart/core/ChartWidget.h"
 
 TEST_CASE("ChartWidget constructor displays the given title", "[ChartWidget]") {
     ChartWidget widget("Sales");

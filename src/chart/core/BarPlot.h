@@ -3,7 +3,6 @@
 #include "Plot.h"
 #include "Axis.h"
 #include "DataSeries.h"
-#include "Plot.h"
 
 class BarPlot : public Plot {
     DataSeriesPtr _data;

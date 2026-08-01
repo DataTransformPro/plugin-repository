@@ -6,7 +6,7 @@
 class WidgetPlugin : public PluginInterface {
    public:
     WidgetPlugin() = default;
-    virtual ~WidgetPlugin() = default;
+    ~WidgetPlugin() override = default;
 
     virtual QWidget* createWidget() = 0;
 
@@ -15,5 +15,7 @@ class WidgetPlugin : public PluginInterface {
     WidgetPlugin(WidgetPlugin&&) noexcept = delete;
     WidgetPlugin& operator=(WidgetPlugin&&) noexcept = delete;
 };
+
+Q_DECLARE_INTERFACE(WidgetPlugin, "org.epistatic.WidgetPlugin/1.0")
 
 #endif  // DTP_WIDGETPLUGIN_H

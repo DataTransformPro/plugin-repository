@@ -1,4 +1,4 @@
-#include "../../src/chart/BarPlot.h"
+#include "../../src/chart/core/BarPlot.h"
 
 #include <QApplication>
 #include <QLayout>
@@ -8,7 +8,7 @@
 #include <QWidget>
 #include <iostream>
 
-#include "../../src/chart/ChartWidget.h"
+#include "../../src/chart/core/ChartWidget.h"
 
 #include <QApplication>
 
@@ -40,7 +40,7 @@ int main(int argc, char* argv[]) {
         window.setLayout(layout);
 
         auto* tabs = new QTabWidget(&window);
-        //tabs->addTab(foo, "Plugin");
+        // tabs->addTab(foo, "Plugin");
         tabs->setStyleSheet("background-color: #2b2b2b;");
 
         layout->addWidget(tabs, 1);

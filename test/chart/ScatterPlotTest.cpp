@@ -3,8 +3,8 @@
 #include <QPixmap>
 #include <stdexcept>
 
-#include "DataSeries.h"
-#include "ScatterPlot.h"
+#include "../../src/chart/core/DataSeries.h"
+#include "../../src/chart/core/ScatterPlot.h"
 
 TEST_CASE("ScatterPlot addDataSeries accepts equal-size X and Y series", "[ScatterPlot]") {
     ScatterPlot plot;
