@@ -43,7 +43,6 @@ add_library(kernel_density_plugin SHARED
         src/chart/plugin/KernelDensityPlugin.cpp
         src/chart/plugin/KernelDensityPlugin.h
         src/interface/WidgetPlugin.h
-        src/chart/main.cpp
 )
 
 target_link_libraries(kernel_density_plugin
@@ -52,6 +51,11 @@ target_link_libraries(kernel_density_plugin
         Qt::Gui
         plugin_api
 )
+
+# drop the "lib" prefix CMake adds by default on macOS/Linux, so the built
+# artifact is named kernel_density_plugin.dylib instead of
+# libkernel_density_plugin.dylib
+set_target_properties(kernel_density_plugin PROPERTIES PREFIX "")
 
 option(BUILD_TESTING "Build tests" ON)
 if(BUILD_TESTING)
