@@ -28,6 +28,7 @@ typedef std::shared_ptr<DataSeriesBase> DataSeriesPtr;
  */
 template <typename T>
     requires std::integral<T> || std::floating_point<T>
+
 class DataSeries : public DataSeriesBase {
     std::vector<T> _values;
 
@@ -41,6 +42,7 @@ class DataSeries : public DataSeriesBase {
 
     void setData(const std::vector<T>& values) { _values = values; }
 
+
     T& operator[](size_t index) {
         if (index >= _values.size()) {
             throw std::out_of_range("Index out of range");
@@ -49,6 +51,8 @@ class DataSeries : public DataSeriesBase {
     }
 
     size_t size() const override { return _values.size(); }
+
+    void add(T value) { _values.push_back(value); }
 
     double valueAt(size_t index) const override {
         if (index >= _values.size()) {
@@ -80,4 +84,6 @@ class DataSeries : public DataSeriesBase {
     DataSeries& operator=(DataSeries&&) noexcept = default;
 };
 
+typedef std::shared_ptr<DataSeries<double>> DataSeriesDoublePtr;
+typedef std::shared_ptr<DataSeries<int>> DataSeriesIntPtr;
 #endif  // DTP_DATASERIES_H

@@ -1,6 +1,7 @@
 #ifndef DTP_CHARTPLUGIN_H
 #define DTP_CHARTPLUGIN_H
 #include "../../interface/WidgetPlugin.h"
+#include "../../chart/core/ChartWidget.h"
 
 struct DensityPoint {
     double x;
@@ -8,16 +9,18 @@ struct DensityPoint {
 };
 
 class KernelDensityPlugin : public WidgetPlugin {
+    ChartWidget* _chart = nullptr;
+
    public:
     KernelDensityPlugin();
     ~KernelDensityPlugin() override;
 
-    void setTitle(const QString& title);
+    void setTitle(const QString& title) const;
 
     // QVector (not std::vector) because Qt's containers are more ABI-stable
     // across builds using the same Qt version, and the host app and this
     // plugin already share Qt across the plugin boundary.
-    void addData(QVector<DensityPoint> data);
+    void addData(QVector<DensityPoint> data) const;
 
     QWidget* createWidget() override;
 };
