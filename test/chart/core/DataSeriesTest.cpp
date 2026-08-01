@@ -4,7 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <iostream>
 
-#include "../../src/chart/core/DataSeries.h"
+#include "../../../src/chart/core/DataSeries.h"
 #include "catch2/matchers/catch_matchers.hpp"
 
 TEST_CASE("basic double", "[DataSeries]") {

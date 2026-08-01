@@ -43,29 +43,37 @@ target_link_libraries(run_plugin_demo PRIVATE
         ${CHART_QT_LIBS}
 )
 
-add_executable(chart_code_tests
-        chart/TestMain.cpp
-        chart/DataSeriesTest.cpp
+add_executable(kernel_density_plugin_test
+        chart/core/TestMain.cpp
         ${CHART_LIB_SOURCES}
-        chart/AxisTest.cpp
-        chart/MathUtilTest.cpp
-        chart/PlotTest.cpp
-        chart/BarPlotTest.cpp
-        chart/ScatterPlotTest.cpp
-        chart/ChartWidgetTest.cpp
-        chart/SeriesSummaryTest.cpp
+        chart/core/AxisTest.cpp
+        chart/core/MathUtilTest.cpp
+        chart/core/PlotTest.cpp
+        chart/core/BarPlotTest.cpp
+        chart/core/ScatterPlotTest.cpp
+        chart/core/ChartWidgetTest.cpp
+        chart/core/DataSeriesTest.cpp
+        chart/core/SeriesSummaryTest.cpp
+        chart/plugin/KernelDensityPluginTest.cpp
 )
 
-target_include_directories(chart_code_tests PRIVATE
+target_include_directories(kernel_density_plugin_test PRIVATE
         ${CMAKE_SOURCE_DIR}/src/chart/core
 )
 
-target_link_libraries(chart_code_tests PRIVATE
+target_link_libraries(kernel_density_plugin_test PRIVATE
         Catch2::Catch2
         Qt6::Test
         ${CHART_QT_LIBS}
+        plugin_api
 )
 
+# KernelDensityPluginTest loads kernel_density_plugin.dylib from
+# PLUGIN_LIBRARY_DIR at runtime via QPluginLoader, so make sure the plugin is
+# built (and copied there by its own post-build step) before the test runs
+add_dependencies(kernel_density_plugin_test kernel_density_plugin)
 
 include(Catch)
-catch_discover_tests(chart_code_tests)
+catch_discover_tests(kernel_density_plugin_test)
+
+target_compile_definitions(kernel_density_plugin_test PRIVATE PLUGIN_LIBRARY_DIR="${CMAKE_SOURCE_DIR}/pluginLibrary")

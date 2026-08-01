@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "../../src/chart/core/SeriesSummary.h"
+#include "../../../src/chart/core/SeriesSummary.h"
 
 TEST_CASE("SeriesSummary aggregate initialization sets all fields", "[SeriesSummary]") {
     SeriesSummary summary{1.0, 99.0, 42.0};

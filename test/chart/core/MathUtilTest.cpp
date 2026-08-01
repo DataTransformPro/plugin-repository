@@ -2,7 +2,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "../../src/chart/core/MathUtil.h"
+#include "../../../src/chart/core/MathUtil.h"
 #include "catch2/catch_approx.hpp"
 #include "catch2/matchers/catch_matchers.hpp"
 

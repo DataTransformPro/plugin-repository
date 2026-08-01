@@ -27,8 +27,15 @@ void KernelDensityPlugin::addData(QVector<DensityPoint> data) const {
 
     plot->addDataSeries(AxisType::X, seriesX);
     plot->addDataSeries(AxisType::Y, seriesY);
-
 }
-QWidget* KernelDensityPlugin::createWidget() {
-    return _chart;
+QWidget* KernelDensityPlugin::createWidget() { return _chart; }
+
+PluginVersion KernelDensityPlugin::version() { return {0, 1, 0}; }
+
+bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) { return true; }
+
+LicenseStatus KernelDensityPlugin::licenseStatus() const { return LicenseStatus::Valid; }
+
+QDate KernelDensityPlugin::licenseExpiryDate() const {
+    return QDate::currentDate().addYears(100);
 }
