@@ -29,4 +29,6 @@ void KernelDensityPlugin::addData(QVector<DensityPoint> data) const {
     plot->addDataSeries(AxisType::Y, seriesY);
 
 }
-QWidget* KernelDensityPlugin::createWidget() { return nullptr; }
+QWidget* KernelDensityPlugin::createWidget() {
+    return _chart;
+}
