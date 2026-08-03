@@ -1,0 +1,157 @@
+cmake_minimum_required(VERSION 4.2)
+project(kernel_density_plugin)
+
+# repo root: two levels up from this plugin's own directory (<repo>/plugin/kernel-density)
+get_filename_component(REPO_ROOT "${CMAKE_SOURCE_DIR}/../.." ABSOLUTE)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+
+find_package(Qt6 COMPONENTS
+        Core
+        Gui
+        Widgets
+        Test
+        REQUIRED)
+
+include(FetchContent)
+FetchContent_Declare(
+        plugin_api
+        GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
+        GIT_TAG 0.11
+)
+FetchContent_MakeAvailable(plugin_api)
+
+
+add_library(kernel_density_plugin SHARED
+        src/chart/core/ChartWidget.cpp
+        src/chart/core/ChartWidget.h
+        src/chart/core/Plot.cpp
+        src/chart/core/Plot.h
+        src/chart/core/DataSeries.h
+        src/chart/core/Axis.h
+        src/chart/core/SeriesSummary.h
+        src/chart/core/Axis.cpp
+        src/chart/core/MathUtil.h
+        src/chart/core/MathUtil.cpp
+        src/chart/core/BarPlot.cpp
+        src/chart/core/BarPlot.h
+        src/chart/core/ScatterPlot.cpp
+        src/chart/core/ScatterPlot.h
+        src/chart/core/CurvedLinePlot.cpp
+        src/chart/core/CurvedLinePlot.h
+        src/chart/plugin/KernelDensityPlugin.cpp
+        src/chart/plugin/KernelDensityPlugin.h
+        interface/WidgetPlugin.h
+        interface/KernelDensityInterface.h
+)
+
+target_link_libraries(kernel_density_plugin
+        Qt::Core
+        Qt::Widgets
+        Qt::Gui
+        plugin_api
+)
+
+# drop the "lib" prefix CMake adds by default on macOS/Linux, so the built
+# artifact is named kernel_density_plugin.dylib instead of
+# libkernel_density_plugin.dylib
+set_target_properties(kernel_density_plugin PROPERTIES PREFIX "")
+
+option(BUILD_TESTING "Build tests" ON)
+if(BUILD_TESTING)
+    enable_testing()
+    find_package(Catch2 3 REQUIRED)
+
+    set(CHART_LIB_SOURCES
+            src/chart/core/Axis.cpp
+            src/chart/core/Axis.h
+            src/chart/core/MathUtil.cpp
+            src/chart/core/MathUtil.h
+            src/chart/core/Plot.cpp
+            src/chart/core/Plot.h
+            src/chart/core/BarPlot.cpp
+            src/chart/core/BarPlot.h
+            src/chart/core/ScatterPlot.cpp
+            src/chart/core/ScatterPlot.h
+            src/chart/core/CurvedLinePlot.cpp
+            src/chart/core/CurvedLinePlot.h
+            src/chart/core/ChartWidget.cpp
+            src/chart/core/ChartWidget.h
+            src/chart/core/DataSeries.h
+            src/chart/core/SeriesSummary.h
+    )
+
+    set(CHART_QT_LIBS
+            Qt6::Widgets
+            Qt6::Gui
+            Qt6::Core
+    )
+
+    add_executable(run_chart_demo
+            test/runner/mainDemoPlots.cpp
+            ${CHART_LIB_SOURCES}
+    )
+
+    add_executable(run_plugin_demo
+            test/runner/mainPluginPlots.cpp
+            ${CHART_LIB_SOURCES}
+    )
+
+    target_link_libraries(run_chart_demo PRIVATE
+            ${CHART_QT_LIBS}
+    )
+
+    target_link_libraries(run_plugin_demo PRIVATE
+            ${CHART_QT_LIBS}
+    )
+
+    add_executable(kernel_density_plugin_test
+            test/TestMain.cpp
+            test/chart/plugin/KernelDensityPluginTest.cpp
+            test/chart/core/AxisTest.cpp
+            test/chart/core/BarPlotTest.cpp
+            test/chart/core/ChartWidgetTest.cpp
+            test/chart/core/DataSeriesTest.cpp
+            test/chart/core/MathUtilTest.cpp
+            test/chart/core/PlotTest.cpp
+            test/chart/core/ScatterPlotTest.cpp
+            test/chart/core/SeriesSummaryTest.cpp
+            ${CHART_LIB_SOURCES}
+    )
+
+    target_include_directories(kernel_density_plugin_test PRIVATE
+            ${CMAKE_SOURCE_DIR}/src/chart/core
+            ${CMAKE_SOURCE_DIR}
+    )
+
+    target_link_libraries(kernel_density_plugin_test PRIVATE
+            Catch2::Catch2
+            Qt6::Test
+            ${CHART_QT_LIBS}
+            plugin_api
+    )
+
+    # KernelDensityPluginTest loads kernel_density_plugin.dylib from
+    # PLUGIN_LIBRARY_DIR at runtime via QPluginLoader, so make sure the plugin is
+    # built (and copied there by its own post-build step) before the test runs
+    add_dependencies(kernel_density_plugin_test kernel_density_plugin)
+
+    include(Catch)
+    catch_discover_tests(kernel_density_plugin_test)
+
+    target_compile_definitions(kernel_density_plugin_test PRIVATE PLUGIN_LIBRARY_DIR="${REPO_ROOT}/pluginLibrary")
+endif()
+
+
+#-----------------------------------------------------
+# Post Build Actions
+#-----------------------------------------------------
+add_custom_command(TARGET kernel_density_plugin POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy
+        $<TARGET_FILE:kernel_density_plugin>
+        ${REPO_ROOT}/pluginLibrary/$<TARGET_FILE_NAME:kernel_density_plugin>
+)

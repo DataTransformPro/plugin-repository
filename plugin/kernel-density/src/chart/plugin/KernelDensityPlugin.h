@@ -2,8 +2,8 @@
 #define DTP_CHARTPLUGIN_H
 #include <QObject>
 
-#include "../../interface/WidgetPlugin.h"
-#include "../../interface/KernelDensityInterface.h"
+#include "../../../interface/WidgetPlugin.h"
+#include "../../../interface/KernelDensityInterface.h"
 #include "../../chart/core/ChartWidget.h"
 
 // QObject-derived (not just a WidgetPlugin) so this class can actually be
