@@ -9,7 +9,7 @@ fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-find "$REPO_ROOT/src" "$REPO_ROOT/test" \
+find "$REPO_ROOT/plugin" \
     \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) \
     -print0 | xargs -0 clang-format -i -style=file
 

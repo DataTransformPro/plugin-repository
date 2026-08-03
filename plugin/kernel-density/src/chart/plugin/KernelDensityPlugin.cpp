@@ -36,6 +36,4 @@ bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) { re
 
 LicenseStatus KernelDensityPlugin::licenseStatus() const { return LicenseStatus::Valid; }
 
-QDate KernelDensityPlugin::licenseExpiryDate() const {
-    return QDate::currentDate().addYears(100);
-}
+QDate KernelDensityPlugin::licenseExpiryDate() const { return QDate::currentDate().addYears(100); }

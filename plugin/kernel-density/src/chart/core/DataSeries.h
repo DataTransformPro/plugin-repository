@@ -42,7 +42,6 @@ class DataSeries : public DataSeriesBase {
 
     void setData(const std::vector<T>& values) { _values = values; }
 
-
     T& operator[](size_t index) {
         if (index >= _values.size()) {
             throw std::out_of_range("Index out of range");

@@ -16,20 +16,20 @@ bool loadComponents() {
     QDir pluginsDir(QStringLiteral(PLUGIN_LIBRARY_DIR));
     bool loadedAnyPlugin = false;
 
-    for (const QString &fileName : pluginsDir.entryList(QDir::Files)) {
+    for (const QString& fileName : pluginsDir.entryList(QDir::Files)) {
         if (!QLibrary::isLibrary(fileName)) {
             continue;
         }
 
         QPluginLoader loader(pluginsDir.absoluteFilePath(fileName));
-        QObject *plugin = loader.instance();
+        QObject* plugin = loader.instance();
 
         // cast to the abstract interfaces the plugin implements, not its
         // concrete class - the host never needs to link against (or even
         // know about) the concrete plugin type, only the shared interfaces.
         // qobject_cast returns nullptr if this .dylib doesn't implement the
         // requested interface, or failed to load
-        auto *pluginInterface = qobject_cast<PluginInterface *>(plugin);
+        auto* pluginInterface = qobject_cast<PluginInterface*>(plugin);
         if (!pluginInterface) {
             std::cout << "Failed to load plugin " << fileName.toStdString() << ": " << loader.errorString().toStdString() << std::endl;
             continue;
@@ -37,7 +37,7 @@ bool loadComponents() {
 
         // kernel-density-specific behavior lives behind its own interface,
         // castable the same way, still without any closed-source header
-        auto *densityPlugin = qobject_cast<KernelDensityInterface *>(plugin);
+        auto* densityPlugin = qobject_cast<KernelDensityInterface*>(plugin);
         if (!densityPlugin) {
             std::cout << "Plugin " << fileName.toStdString() << " does not implement KernelDensityInterface" << std::endl;
             continue;
@@ -52,7 +52,4 @@ bool loadComponents() {
     return loadedAnyPlugin;
 }
 
-
-TEST_CASE("loadComponents finds and loads the KernelDensityPlugin", "[KernelDensityPlugin]") {
-    REQUIRE(loadComponents());
-}
+TEST_CASE("loadComponents finds and loads the KernelDensityPlugin", "[KernelDensityPlugin]") { REQUIRE(loadComponents()); }
