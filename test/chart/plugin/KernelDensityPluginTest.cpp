@@ -1,7 +1,7 @@
-#include "../../../src/interface/WidgetPlugin.h"
-
 #include <catch2/catch_test_macros.hpp>
 #include "catch2/matchers/catch_matchers.hpp"
+#include "interface/PluginInterface.h"
+
 #include <QtTest/qtestcase.h>
 #include <QPluginLoader>
 #include <QLibrary>
@@ -28,14 +28,12 @@ bool loadComponents() {
         // know about) the concrete plugin type, only the shared interface.
         // qobject_cast returns nullptr if this .dylib isn't a WidgetPlugin
         // at all, or failed to load
-        auto *widgetPlugin = qobject_cast<WidgetPlugin *>(plugin);
+        auto *widgetPlugin = qobject_cast<PluginInterface *>(plugin);
         if (!widgetPlugin) {
             std::cout << "Failed to load plugin " << fileName.toStdString() << ": " << loader.errorString().toStdString() << std::endl;
             continue;
         }
 
-        PluginVersion v = widgetPlugin->version();
-        std::cout << v.major << "-" << v.minor << "-" << v.patch << std::endl;
         loadedAnyPlugin = true;
     }
 

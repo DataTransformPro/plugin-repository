@@ -45,20 +45,12 @@ target_link_libraries(run_plugin_demo PRIVATE
 
 add_executable(kernel_density_plugin_test
         chart/core/TestMain.cpp
-        ${CHART_LIB_SOURCES}
-        chart/core/AxisTest.cpp
-        chart/core/MathUtilTest.cpp
-        chart/core/PlotTest.cpp
-        chart/core/BarPlotTest.cpp
-        chart/core/ScatterPlotTest.cpp
-        chart/core/ChartWidgetTest.cpp
-        chart/core/DataSeriesTest.cpp
-        chart/core/SeriesSummaryTest.cpp
         chart/plugin/KernelDensityPluginTest.cpp
 )
 
 target_include_directories(kernel_density_plugin_test PRIVATE
         ${CMAKE_SOURCE_DIR}/src/chart/core
+        ${CMAKE_SOURCE_DIR}/src
 )
 
 target_link_libraries(kernel_density_plugin_test PRIVATE
