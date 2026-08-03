@@ -2,7 +2,7 @@
 #define DTP_CHARTPLUGIN_H
 #include <QObject>
 
-#include "../../../interface/WidgetPlugin.h"
+#include "../../../interface/WidgetPluginInterface.h"
 #include "../../../interface/KernelDensityInterface.h"
 #include "../../chart/core/ChartWidget.h"
 
@@ -10,10 +10,10 @@
 // discovered and instantiated by QPluginLoader, and cast to via
 // qobject_cast - without Q_OBJECT/Q_PLUGIN_METADATA the built .dylib has no
 // Qt plugin metadata at all, and QPluginLoader::instance() returns nullptr.
-class KernelDensityPlugin : public QObject, public WidgetPlugin, public KernelDensityInterface {
+class KernelDensityPlugin : public QObject, public KernelDensityInterface {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.epistatic.WidgetPlugin/1.0")
-    Q_INTERFACES(PluginInterface WidgetPlugin KernelDensityInterface)
+    Q_PLUGIN_METADATA(IID "org.epistatic.KernelDensityPlugin/1.0")
+    Q_INTERFACES(PluginInterface WidgetPluginInterface KernelDensityInterface)
 
     ChartWidget* _chart = nullptr;
 

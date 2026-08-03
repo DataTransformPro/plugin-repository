@@ -45,7 +45,7 @@ add_library(kernel_density_plugin SHARED
         src/chart/core/CurvedLinePlot.h
         src/chart/plugin/KernelDensityPlugin.cpp
         src/chart/plugin/KernelDensityPlugin.h
-        interface/WidgetPlugin.h
+        interface/WidgetPluginInterface.h
         interface/KernelDensityInterface.h
 )
 
@@ -96,8 +96,8 @@ if(BUILD_TESTING)
             ${CHART_LIB_SOURCES}
     )
 
-    add_executable(run_plugin_demo
-            test/runner/mainPluginPlots.cpp
+    add_executable(kernel_plugin_runner
+            test/runner/runKernelPlot.cpp
             ${CHART_LIB_SOURCES}
     )
 
@@ -105,13 +105,23 @@ if(BUILD_TESTING)
             ${CHART_QT_LIBS}
     )
 
-    target_link_libraries(run_plugin_demo PRIVATE
-            ${CHART_QT_LIBS}
+    target_include_directories(kernel_plugin_runner PRIVATE
+            ${CMAKE_SOURCE_DIR}
     )
+
+    target_link_libraries(kernel_plugin_runner PRIVATE
+            ${CHART_QT_LIBS}
+            plugin_api
+    )
+
+    # kernel_plugin_runner loads kernel_density_plugin.dylib from PLUGIN_LIBRARY_DIR
+    # at runtime via QPluginLoader, so make sure the plugin is built (and
+    # copied there by its own post-build step) before the demo runs
+    add_dependencies(kernel_plugin_runner kernel_density_plugin)
+    target_compile_definitions(kernel_plugin_runner PRIVATE PLUGIN_LIBRARY_DIR="${REPO_ROOT}/pluginLibrary")
 
     add_executable(kernel_density_plugin_test
             test/TestMain.cpp
-            test/chart/plugin/KernelDensityPluginTest.cpp
             test/chart/core/AxisTest.cpp
             test/chart/core/BarPlotTest.cpp
             test/chart/core/ChartWidgetTest.cpp

@@ -1,5 +1,7 @@
 #ifndef DTP_KERNELDENSITYINTERFACE_H
 #define DTP_KERNELDENSITYINTERFACE_H
+#include "WidgetPluginInterface.h"
+
 #include <QString>
 #include <QVector>
 #include <QtPlugin>
@@ -9,12 +11,12 @@ struct DensityPoint {
     double density;
 };
 
-// Kernel-density-specific capabilities, split out from WidgetPlugin/PluginInterface
+// Kernel density specific capabilities, split out from WidgetPlugin/PluginInterface
 // so the host can drive this plugin's chart-specific behavior without ever
 // linking against (or including a header from) the closed-source concrete class.
-class KernelDensityInterface {
+class KernelDensityInterface : public  WidgetPluginInterface {
    public:
-    virtual ~KernelDensityInterface() = default;
+    ~KernelDensityInterface() override = default;
 
     virtual void setTitle(const QString& title) const = 0;
 

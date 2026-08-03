@@ -1,17 +1,18 @@
-#include "../../src/chart/core/BarPlot.h"
-
+#include <QPluginLoader>
+#include <QLibrary>
+#include <QDir>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <iostream>
 #include <QApplication>
 #include <QLayout>
-#include <QPalette>
 #include <QPushButton>
-#include <QTabWidget>
 #include <QWidget>
-#include <iostream>
 
-#include "../../src/chart/core/ChartWidget.h"
+#include "interface/PluginInterface.h"
+#include "interface/KernelDensityInterface.h"
 
-#include <QApplication>
-
+class KernelDensityInterface;
 void initButtonPanel(QWidget* parent, QApplication* app) {
     auto* buttonPanel = new QWidget(parent);
     buttonPanel->setFixedHeight(40);
@@ -24,6 +25,22 @@ void initButtonPanel(QWidget* parent, QApplication* app) {
     QObject::connect(closeButton, &QPushButton::clicked, app, &QApplication::quit);
 
     parent->layout()->addWidget(buttonPanel);
+}
+
+KernelDensityInterface* loadPlugin() {
+    // pluginLibrary lives at the project root
+    QDir pluginsDir(QStringLiteral(PLUGIN_LIBRARY_DIR));
+
+    QPluginLoader loader(pluginsDir.absoluteFilePath("kernel_density_plugin.dylib"));
+    QObject* plugin = loader.instance();
+
+    KernelDensityInterface* densityPlugin = qobject_cast<KernelDensityInterface*>(plugin);
+    if (!densityPlugin) {
+        std::cout << "Failed to load kernel_density_plugin plugin: " << loader.errorString().toStdString() << std::endl;
+        throw std::runtime_error("Failed to load kernel_density_plugin plugin");
+    }
+
+    return densityPlugin;
 }
 
 int main(int argc, char* argv[]) {
@@ -39,11 +56,11 @@ int main(int argc, char* argv[]) {
         layout->setSpacing(0);
         window.setLayout(layout);
 
-        auto* tabs = new QTabWidget(&window);
-        // tabs->addTab(foo, "Plugin");
-        tabs->setStyleSheet("background-color: #2b2b2b;");
+        KernelDensityInterface* kde = loadPlugin();
+        kde->setTitle(QStringLiteral("Test Density"));
+        kde->addData({{0.0, 0.1}, {1.0, 0.4}, {2.0, 0.2}});
 
-        layout->addWidget(tabs, 1);
+        layout->addWidget(kde->createWidget(), 1);
         initButtonPanel(&window, &app);
         window.show();
         return app.exec();
