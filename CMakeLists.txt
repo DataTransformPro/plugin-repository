@@ -43,6 +43,7 @@ add_library(kernel_density_plugin SHARED
         src/chart/plugin/KernelDensityPlugin.cpp
         src/chart/plugin/KernelDensityPlugin.h
         src/interface/WidgetPlugin.h
+        src/interface/KernelDensityInterface.h
 )
 
 target_link_libraries(kernel_density_plugin

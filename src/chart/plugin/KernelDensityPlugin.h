@@ -3,21 +3,17 @@
 #include <QObject>
 
 #include "../../interface/WidgetPlugin.h"
+#include "../../interface/KernelDensityInterface.h"
 #include "../../chart/core/ChartWidget.h"
-
-struct DensityPoint {
-    double x;
-    double density;
-};
 
 // QObject-derived (not just a WidgetPlugin) so this class can actually be
 // discovered and instantiated by QPluginLoader, and cast to via
 // qobject_cast - without Q_OBJECT/Q_PLUGIN_METADATA the built .dylib has no
 // Qt plugin metadata at all, and QPluginLoader::instance() returns nullptr.
-class KernelDensityPlugin : public QObject, public WidgetPlugin {
+class KernelDensityPlugin : public QObject, public WidgetPlugin, public KernelDensityInterface {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID "org.epistatic.WidgetPlugin/1.0")
-    Q_INTERFACES(PluginInterface WidgetPlugin)
+    Q_INTERFACES(PluginInterface WidgetPlugin KernelDensityInterface)
 
     ChartWidget* _chart = nullptr;
 
@@ -25,17 +21,14 @@ class KernelDensityPlugin : public QObject, public WidgetPlugin {
     KernelDensityPlugin();
     ~KernelDensityPlugin() override;
 
-    void setTitle(const QString& title) const;
+    void setTitle(const QString& title) const override;
 
     PluginVersion version() override;
     bool activateLicense(const QString& pastedLicenseText) override;
     LicenseStatus licenseStatus() const override;
     QDate licenseExpiryDate() const override;
 
-    // QVector (not std::vector) because Qt's containers are more ABI-stable
-    // across builds using the same Qt version, and the host app and this
-    // plugin already share Qt across the plugin boundary.
-    void addData(QVector<DensityPoint> data) const;
+    void addData(QVector<DensityPoint> data) const override;
 
     QWidget* createWidget() override;
 };
