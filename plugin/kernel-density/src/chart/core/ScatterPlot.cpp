@@ -6,7 +6,8 @@ static constexpr int SCATTER_POINT_RADIUS = 4;
 
 static constexpr Qt::GlobalColor SCATTER_POINT_COLOUR = Qt::blue;
 
-ScatterPlot::ScatterPlot(QWidget* parent) : Plot(parent) {}
+ScatterPlot::ScatterPlot(QWidget* parent) : Plot(parent) {
+}
 
 void ScatterPlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
     switch (axis) {

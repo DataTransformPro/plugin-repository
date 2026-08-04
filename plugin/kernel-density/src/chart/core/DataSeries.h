@@ -37,10 +37,13 @@ class DataSeries : public DataSeriesBase {
     using const_iterator = typename std::vector<T>::const_iterator;
 
     DataSeries() = default;
-    DataSeries(const std::vector<T>& values) : _values(values) {}
+    DataSeries(const std::vector<T>& values) : _values(values) {
+    }
     ~DataSeries() override = default;
 
-    void setData(const std::vector<T>& values) { _values = values; }
+    void setData(const std::vector<T>& values) {
+        _values = values;
+    }
 
     T& operator[](size_t index) {
         if (index >= _values.size()) {
@@ -49,9 +52,13 @@ class DataSeries : public DataSeriesBase {
         return _values[index];
     }
 
-    size_t size() const override { return _values.size(); }
+    size_t size() const override {
+        return _values.size();
+    }
 
-    void add(T value) { _values.push_back(value); }
+    void add(T value) {
+        _values.push_back(value);
+    }
 
     double valueAt(size_t index) const override {
         if (index >= _values.size()) {
@@ -72,10 +79,18 @@ class DataSeries : public DataSeriesBase {
         return summary;
     }
 
-    iterator begin() { return _values.begin(); }
-    iterator end() { return _values.end(); }
-    const_iterator begin() const { return _values.begin(); }
-    const_iterator end() const { return _values.end(); }
+    iterator begin() {
+        return _values.begin();
+    }
+    iterator end() {
+        return _values.end();
+    }
+    const_iterator begin() const {
+        return _values.begin();
+    }
+    const_iterator end() const {
+        return _values.end();
+    }
 
     DataSeries(const DataSeries&) = delete;
     DataSeries(DataSeries&&) noexcept = default;

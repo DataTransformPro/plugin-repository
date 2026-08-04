@@ -113,7 +113,9 @@ class Kde1d {
     };
 
    private:
-    T kernel(T diff) const { return pow_pi_term_ * h_pow_term_ * std::exp((-1.0 / 2.0) * diff * h_pow_exp_term_ * diff); }
+    T kernel(T diff) const {
+        return pow_pi_term_ * h_pow_term_ * std::exp((-1.0 / 2.0) * diff * h_pow_exp_term_ * diff);
+    }
 
     void init_bandwidth(std::string bandwidth_method) {
         if (bandwidth_method == "silverman") {

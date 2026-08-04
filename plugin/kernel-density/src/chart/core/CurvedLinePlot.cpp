@@ -7,7 +7,8 @@
 static constexpr double CURVE_LINE_WIDTH = 2.0;
 static constexpr Qt::GlobalColor CURVE_LINE_COLOUR = Qt::blue;
 
-CurvedLinePlot::CurvedLinePlot(QWidget* parent) : Plot(parent) {}
+CurvedLinePlot::CurvedLinePlot(QWidget* parent) : Plot(parent) {
+}
 
 void CurvedLinePlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
     switch (axis) {

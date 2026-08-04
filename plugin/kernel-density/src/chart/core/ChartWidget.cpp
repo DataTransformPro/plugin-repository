@@ -19,7 +19,9 @@ ChartWidget::ChartWidget(const std::string& title, QWidget* parent) : QWidget(pa
     _mainLayout->addLayout(_titlePanel);
 }
 
-void ChartWidget::setTitle(const std::string& title) const { _titleLabel->setText(title.c_str()); }
+void ChartWidget::setTitle(const std::string& title) const {
+    _titleLabel->setText(title.c_str());
+}
 
 void ChartWidget::addPlot(Plot* plot) {
     _plot = plot;

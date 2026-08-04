@@ -12,7 +12,9 @@ KernelDensityPlugin::KernelDensityPlugin() {
 KernelDensityPlugin::~KernelDensityPlugin() {
     // let Qt delete the plot?
 }
-void KernelDensityPlugin::setTitle(const QString& title) const { _chart->setTitle(title.toStdString()); }
+void KernelDensityPlugin::setTitle(const QString& title) const {
+    _chart->setTitle(title.toStdString());
+}
 
 void KernelDensityPlugin::addData(QVector<DensityPoint> data) const {
     auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
@@ -28,12 +30,31 @@ void KernelDensityPlugin::addData(QVector<DensityPoint> data) const {
     plot->addDataSeries(AxisType::X, seriesX);
     plot->addDataSeries(AxisType::Y, seriesY);
 }
-QWidget* KernelDensityPlugin::createWidget() { return _chart; }
+QWidget* KernelDensityPlugin::createWidget() {
+    return _chart;
+}
 
-PluginVersion KernelDensityPlugin::version() { return {0, 1, 0}; }
+PluginVersion KernelDensityPlugin::version() {
+    return {0, 1, 0};
+}
 
-bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) { return true; }
+bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) {
+    return true;
+}
 
-LicenseStatus KernelDensityPlugin::licenseStatus() const { return LicenseStatus::Valid; }
+LicenseStatus KernelDensityPlugin::licenseStatus() const {
+    return LicenseStatus::Valid;
+}
 
-QDate KernelDensityPlugin::licenseExpiryDate() const { return QDate::currentDate().addYears(100); }
+QDate KernelDensityPlugin::licenseExpiryDate() const {
+    return QDate::currentDate().addYears(100);
+}
+
+// desired format below
+QString KernelDensityPlugin::pluginName() {
+    return "Kernel Density Plot Plugin";
+}
+
+QString KernelDensityPlugin::pluginDescription() {
+    return "A plugin that displays a kernel density plot for a single column of data";
+}

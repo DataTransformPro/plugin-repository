@@ -2,6 +2,8 @@
 # Predefined style to fall back on or extend
 BasedOnStyle: Google
 
+Language: Cpp
+
 # Number of spaces to use for indentation
 IndentWidth: 4
 
@@ -19,3 +21,9 @@ BreakBeforeBraces: Attach
 
 # Sort #include directives alphabetically
 SortIncludes: Never
+
+# Always break the body onto its own line(s), even for short functions
+AllowShortFunctionsOnASingleLine: None
+
+# No blank lines between declarations/statements - keep everything tight
+MaxEmptyLinesToKeep: 1

@@ -6,8 +6,11 @@ namespace {
 // axisDigits() is protected, so expose it through a subclass for direct testing.
 class TestablePlot : public Plot {
    public:
-    explicit TestablePlot(QWidget* parent = nullptr) : Plot(parent) {}
-    static int callAxisDigits(double n) { return axisDigits(n); }
+    explicit TestablePlot(QWidget* parent = nullptr) : Plot(parent) {
+    }
+    static int callAxisDigits(double n) {
+        return axisDigits(n);
+    }
 };
 }  // namespace
 

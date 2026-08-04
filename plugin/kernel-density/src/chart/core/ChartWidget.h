@@ -22,7 +22,9 @@ class ChartWidget : public QWidget {
 
     void setTitle(const std::string& title) const;
 
-    Plot* getPlot() const { return _plot; }
+    Plot* getPlot() const {
+        return _plot;
+    }
 
    protected:
     void showEvent(QShowEvent* event) override;

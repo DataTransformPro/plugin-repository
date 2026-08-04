@@ -39,7 +39,9 @@ class Axis {
     // step size
     int tickDecimalPlaces() const;
 
-    int tickCount() const { return _ticks; }
+    int tickCount() const {
+        return _ticks;
+    }
 
     void setLine(QLineF* line);
     void setSummary(const SeriesSummaryPtr& summary);

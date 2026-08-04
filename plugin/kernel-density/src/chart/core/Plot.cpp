@@ -9,7 +9,8 @@
 static constexpr int TICK_SIZE = 5;
 static constexpr int LABEL_GAP = 15;
 
-Plot::Plot(QWidget* parent) : QWidget(parent) {}
+Plot::Plot(QWidget* parent) : QWidget(parent) {
+}
 
 void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
                              const std::vector<int>& ticks) {

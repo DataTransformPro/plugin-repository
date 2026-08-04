@@ -14,11 +14,15 @@ static constexpr double TOP_GAP = 10.0;
 // so that clamp is only ever a last resort rather than the normal path
 static constexpr int MIN_NICE_TICKS = 3;
 
-Axis::Axis() {}
+Axis::Axis() {
+}
 
-Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {}
+Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {
+}
 
-Axis::Axis(Axis&& other) noexcept : _line(other._line), _summary(std::move(other._summary)) { other._line = nullptr; }
+Axis::Axis(Axis&& other) noexcept : _line(other._line), _summary(std::move(other._summary)) {
+    other._line = nullptr;
+}
 
 Axis& Axis::operator=(Axis&& other) noexcept {
     if (this != &other) {
@@ -88,7 +92,9 @@ std::vector<int> Axis::ticks() {
     return ticks;
 }
 
-double Axis::toPixelOffset(double value) const { return (value - baseline()) * pixelsPerUnit(); }
+double Axis::toPixelOffset(double value) const {
+    return (value - baseline()) * pixelsPerUnit();
+}
 
 std::vector<double> Axis::tickValues() const {
     std::vector<double> values;
@@ -107,6 +113,10 @@ int Axis::tickDecimalPlaces() const {
     return std::max(0, places);
 }
 
-void Axis::setLine(QLineF* line) { _line = line; }
+void Axis::setLine(QLineF* line) {
+    _line = line;
+}
 
-void Axis::setSummary(const SeriesSummaryPtr& summary) { _summary = summary; }
+void Axis::setSummary(const SeriesSummaryPtr& summary) {
+    _summary = summary;
+}
