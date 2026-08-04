@@ -1,6 +1,6 @@
 #include "KernelDensityPlugin.h"
 
-#include "../core/CurvedLinePlot.h"
+#include "../chart/core/CurvedLinePlot.h"
 
 // TODO - logging for a plugin??
 

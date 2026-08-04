@@ -10,7 +10,7 @@
 #include <QWidget>
 
 #include "interface/PluginInterface.h"
-#include "interface/KernelDensityInterface.h"
+#include "interface/KernelDensityPluginInterface.h"
 
 class KernelDensityInterface;
 void initButtonPanel(QWidget* parent, QApplication* app) {
@@ -27,14 +27,14 @@ void initButtonPanel(QWidget* parent, QApplication* app) {
     parent->layout()->addWidget(buttonPanel);
 }
 
-KernelDensityInterface* loadPlugin() {
+KernelDensityPluginInterface* loadPlugin() {
     // pluginLibrary lives at the project root
     QDir pluginsDir(QStringLiteral(PLUGIN_LIBRARY_DIR));
 
     QPluginLoader loader(pluginsDir.absoluteFilePath("kernel_density_plugin.dylib"));
     QObject* plugin = loader.instance();
 
-    KernelDensityInterface* densityPlugin = qobject_cast<KernelDensityInterface*>(plugin);
+    KernelDensityPluginInterface* densityPlugin = qobject_cast<KernelDensityPluginInterface*>(plugin);
     if (!densityPlugin) {
         std::cout << "Failed to load kernel_density_plugin plugin: " << loader.errorString().toStdString() << std::endl;
         throw std::runtime_error("Failed to load kernel_density_plugin plugin");
@@ -56,7 +56,7 @@ int main(int argc, char* argv[]) {
         layout->setSpacing(0);
         window.setLayout(layout);
 
-        KernelDensityInterface* kde = loadPlugin();
+        KernelDensityPluginInterface* kde = loadPlugin();
         kde->setTitle(QStringLiteral("Test Density"));
         kde->addData({{0.0, 0.1}, {1.0, 0.4}, {2.0, 0.2}});
 

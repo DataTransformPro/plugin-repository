@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.11
+        GIT_TAG 0.12
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -43,10 +43,8 @@ add_library(kernel_density_plugin SHARED
         src/chart/core/ScatterPlot.h
         src/chart/core/CurvedLinePlot.cpp
         src/chart/core/CurvedLinePlot.h
-        src/chart/plugin/KernelDensityPlugin.cpp
-        src/chart/plugin/KernelDensityPlugin.h
-        interface/WidgetPluginInterface.h
-        interface/KernelDensityInterface.h
+        src/plugin/KernelDensityPlugin.cpp
+        src/plugin/KernelDensityPlugin.h
 )
 
 target_link_libraries(kernel_density_plugin
