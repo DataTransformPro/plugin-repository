@@ -52,9 +52,9 @@ QDate KernelDensityPlugin::licenseExpiryDate() const {
 
 // desired format below
 QString KernelDensityPlugin::pluginName() {
-    return "Kernel Density Plot Plugin";
+    return QStringLiteral("Kernel Density Plot Plugin");
 }
 
 QString KernelDensityPlugin::pluginDescription() {
-    return "A plugin that displays a kernel density plot for a single column of data";
+    return QStringLiteral("A plugin that displays a kernel density plot for a single column of data");
 }

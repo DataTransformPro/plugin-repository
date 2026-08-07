@@ -7,8 +7,8 @@
 
 class KernelDensityPlugin : public QObject, public KernelDensityPluginInterface {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.epistatic.KernelDensityPlugin/1.0")
     Q_INTERFACES(PluginInterface WidgetPluginInterface KernelDensityPluginInterface)
+    Q_PLUGIN_METADATA(IID "org.epistatic.KernelDensityPlugin/1.0" FILE "KernelDensityPlugin.json")
     ChartWidget* _chart = nullptr;
 
    public:
