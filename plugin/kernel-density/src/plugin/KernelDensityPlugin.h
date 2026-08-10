@@ -1,8 +1,8 @@
 #ifndef DTP_CHARTPLUGIN_H
 #define DTP_CHARTPLUGIN_H
 #include <QObject>
-#include "interface/WidgetPluginInterface.h"
-#include "interface/KernelDensityPluginInterface.h"
+#include "dtp/WidgetPluginInterface.h"
+#include "dtp/KernelDensityPluginInterface.h"
 #include "../chart/core/ChartWidget.h"
 
 class KernelDensityPlugin : public QObject, public KernelDensityPluginInterface {
@@ -16,15 +16,17 @@ class KernelDensityPlugin : public QObject, public KernelDensityPluginInterface 
     ~KernelDensityPlugin() override;
 
     void setTitle(const QString& title) const override;
-    QString pluginName() override;
-    QString pluginDescription() override;
-    PluginVersion version() override;
+    QString pluginName() const override;
+    QString pluginDescription() const override;
+    PluginVersion version() const override;
+
+    void clearPlot() const override;
 
     bool activateLicense(const QString& pastedLicenseText) override;
     LicenseStatus licenseStatus() const override;
     QDate licenseExpiryDate() const override;
 
-    void addData(QVector<DensityPoint> data) const override;
+    void addData(const QVector<DensityPoint>& data) const override;
 
     QWidget* createWidget() override;
 };

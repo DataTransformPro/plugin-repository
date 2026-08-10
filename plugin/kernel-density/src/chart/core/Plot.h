@@ -17,6 +17,9 @@ class Plot : public QWidget {
     Plot(QWidget* parent = nullptr);
     ~Plot() override = default;
 
+    // reset any plotted data so the widget renders empty, without destroying it
+    virtual void clear() = 0;
+
    protected:
     QMargins _plotMargin = {30, 5, 5, 30};  // LTRB
     static int axisDigits(double n);

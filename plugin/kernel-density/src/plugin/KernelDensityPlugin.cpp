@@ -16,7 +16,7 @@ void KernelDensityPlugin::setTitle(const QString& title) const {
     _chart->setTitle(title.toStdString());
 }
 
-void KernelDensityPlugin::addData(QVector<DensityPoint> data) const {
+void KernelDensityPlugin::addData(const QVector<DensityPoint>& data) const {
     auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
 
     DataSeriesDoublePtr seriesX = std::make_shared<DataSeries<double>>();
@@ -34,7 +34,7 @@ QWidget* KernelDensityPlugin::createWidget() {
     return _chart;
 }
 
-PluginVersion KernelDensityPlugin::version() {
+PluginVersion KernelDensityPlugin::version() const {
     return {0, 1, 0};
 }
 
@@ -51,10 +51,14 @@ QDate KernelDensityPlugin::licenseExpiryDate() const {
 }
 
 // desired format below
-QString KernelDensityPlugin::pluginName() {
+QString KernelDensityPlugin::pluginName() const {
     return QStringLiteral("Kernel Density Plot Plugin");
 }
 
-QString KernelDensityPlugin::pluginDescription() {
+QString KernelDensityPlugin::pluginDescription() const {
     return QStringLiteral("A plugin that displays a kernel density plot for a single column of data");
+}
+
+void KernelDensityPlugin::clearPlot() const {
+    _chart->clearPlot();
 }

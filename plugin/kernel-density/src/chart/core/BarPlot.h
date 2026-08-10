@@ -15,6 +15,8 @@ class BarPlot : public Plot {
 
     void addDataSeries(const std::vector<std::string>& labels, const DataSeriesPtr& series);
 
+    void clear() override;
+
     BarPlot(BarPlot&&) noexcept = delete;
     BarPlot& operator=(BarPlot&&) noexcept = delete;
 

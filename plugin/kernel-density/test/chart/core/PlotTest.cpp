@@ -11,6 +11,9 @@ class TestablePlot : public Plot {
     static int callAxisDigits(double n) {
         return axisDigits(n);
     }
+
+    void clear() override {
+    }
 };
 }  // namespace
 

@@ -26,6 +26,12 @@ void ScatterPlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
     }
 }
 
+void ScatterPlot::clear() {
+    _xData.reset();
+    _yData.reset();
+    update();
+}
+
 void ScatterPlot::paintEvent(QPaintEvent* event) {
     if (!_xData || !_yData) {
         QWidget::paintEvent(event);

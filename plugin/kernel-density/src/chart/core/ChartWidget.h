@@ -26,6 +26,8 @@ class ChartWidget : public QWidget {
         return _plot;
     }
 
+    void clearPlot() const;
+
    protected:
     void showEvent(QShowEvent* event) override;
 

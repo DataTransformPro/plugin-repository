@@ -9,16 +9,25 @@
 #include <QPushButton>
 #include <QWidget>
 
-#include "interface/PluginInterface.h"
-#include "interface/KernelDensityPluginInterface.h"
+#include "dtp/PluginInterface.h"
+#include "dtp/KernelDensityPluginInterface.h"
 
 class KernelDensityInterface;
-void initButtonPanel(QWidget* parent, QApplication* app) {
+
+void clearPlot(KernelDensityPluginInterface* kde) {
+    kde->clearPlot();
+}
+
+void initButtonPanel(QWidget* parent, QApplication* app, KernelDensityPluginInterface* kde) {
     auto* buttonPanel = new QWidget(parent);
     buttonPanel->setFixedHeight(40);
     auto* buttonLayout = new QHBoxLayout(buttonPanel);
     buttonLayout->setContentsMargins(8, 0, 8, 0);
     buttonLayout->addStretch();
+
+    auto* clearButton = new QPushButton("Clear", buttonPanel);
+    buttonLayout->addWidget(clearButton);
+    QObject::connect(clearButton, &QPushButton::clicked, app, [kde]() { clearPlot(kde); });
 
     auto* closeButton = new QPushButton("Close", buttonPanel);
     buttonLayout->addWidget(closeButton);
@@ -61,7 +70,7 @@ int main(int argc, char* argv[]) {
         kde->addData({{0.0, 0.1}, {1.0, 0.4}, {2.0, 0.2}});
 
         layout->addWidget(kde->createWidget(), 1);
-        initButtonPanel(&window, &app);
+        initButtonPanel(&window, &app, kde);
         window.show();
         return app.exec();
     } catch (const std::exception& e) {

@@ -16,6 +16,8 @@ class ScatterPlot : public Plot {
 
     void addDataSeries(AxisType axis, const DataSeriesPtr& series);
 
+    void clear() override;
+
    protected:
     void paintEvent(QPaintEvent* event) override;
 

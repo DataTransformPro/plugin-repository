@@ -32,6 +32,13 @@ void ChartWidget::addPlot(Plot* plot) {
     _mainLayout->addLayout(plotLayout, STRETCH);
 }
 
+void ChartWidget::clearPlot() const {
+    _titleLabel->setText("");
+    if (_plot) {
+        _plot->clear();
+    }
+}
+
 void ChartWidget::showEvent(QShowEvent* event) {
     QPalette palette = this->palette();
     // palette.setColor(QPalette::Window, QColor(190, 0, 0));

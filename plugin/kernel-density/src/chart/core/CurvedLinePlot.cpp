@@ -14,17 +14,25 @@ void CurvedLinePlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
     switch (axis) {
         case AxisType::X:
             if (_yData && _yData->size() != series->size()) {
-                throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size");
+                throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size. x: " +
+                                            std::to_string(series->size()) + " y: " + std::to_string(_yData->size()));
             }
             _xData = series;
             break;
         case AxisType::Y:
             if (_xData && _xData->size() != series->size()) {
-                throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size");
+                throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size. x: " +
+                                            std::to_string(_xData->size()) + " y: " + std::to_string(series->size()));
             }
             _yData = series;
             break;
     }
+}
+
+void CurvedLinePlot::clear() {
+    _xData.reset();
+    _yData.reset();
+    update();
 }
 
 void CurvedLinePlot::paintEvent(QPaintEvent* event) {
@@ -34,6 +42,9 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     }
 
     QPainter painter(this);
+
+    painter.fillRect(rect(), QColor(192, 232, 167));
+
     painter.setRenderHint(QPainter::Antialiasing);
     int plotWidth = rect().width();
     int plotHeight = rect().height();

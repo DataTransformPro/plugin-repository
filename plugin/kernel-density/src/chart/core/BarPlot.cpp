@@ -18,6 +18,12 @@ void BarPlot::addDataSeries(const std::vector<std::string>& labels, const DataSe
     _data = series;
 }
 
+void BarPlot::clear() {
+    _data.reset();
+    _labels.clear();
+    update();
+}
+
 void BarPlot::paintEvent(QPaintEvent* event) {
     if (!_data) {
         QWidget::paintEvent(event);
