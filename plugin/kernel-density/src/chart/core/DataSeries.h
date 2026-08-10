@@ -17,6 +17,8 @@ class DataSeriesBase {
 
     virtual SeriesSummaryPtr summary() = 0;
 
+    virtual void clear() = 0;
+
     // value at index, widened to double regardless of the underlying series type
     virtual double valueAt(size_t index) const = 0;
 };
@@ -54,6 +56,10 @@ class DataSeries : public DataSeriesBase {
 
     size_t size() const override {
         return _values.size();
+    }
+
+    void clear() override {
+        _values.clear();
     }
 
     void add(T value) {

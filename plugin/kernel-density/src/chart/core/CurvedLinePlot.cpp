@@ -30,8 +30,8 @@ void CurvedLinePlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
 }
 
 void CurvedLinePlot::clear() {
-    _xData.reset();
     _yData.reset();
+    _xData.reset();
     update();
 }
 
@@ -42,9 +42,6 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     }
 
     QPainter painter(this);
-
-    painter.fillRect(rect(), QColor(192, 232, 167));
-
     painter.setRenderHint(QPainter::Antialiasing);
     int plotWidth = rect().width();
     int plotHeight = rect().height();

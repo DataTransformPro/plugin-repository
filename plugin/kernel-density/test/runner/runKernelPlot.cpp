@@ -8,6 +8,7 @@
 #include <QLayout>
 #include <QPushButton>
 #include <QWidget>
+#include <random>
 
 #include "dtp/PluginInterface.h"
 #include "dtp/KernelDensityPluginInterface.h"
@@ -18,12 +19,42 @@ void clearPlot(KernelDensityPluginInterface* kde) {
     kde->clearPlot();
 }
 
+void generatePlot(QWidget* parent, KernelDensityPluginInterface* kde) {
+    kde->clearPlot();
+    std::random_device rd;
+
+    // 2. Initialize the standard 32-bit Mersenne Twister engine with the seed
+    std::mt19937 gen(rd());
+
+    // 3. Define the inclusive distribution range [min, max]
+    std::uniform_int_distribution<int> distrib(1, 20);
+
+    // 4. Generate the random number
+    int random_num = distrib(gen);
+    std::cout << "Random number: " << random_num << std::endl;
+    QVector<DensityPoint> data;
+    kde->setTitle(QStringLiteral("Test Density"));
+
+    for (int i = 0; i < random_num; i++) {
+        DensityPoint point;
+        point.x = distrib(gen);
+        point.density = distrib(gen);
+        data.append(point);
+    }
+    kde->addData(data);
+    parent->update();
+}
+
 void initButtonPanel(QWidget* parent, QApplication* app, KernelDensityPluginInterface* kde) {
     auto* buttonPanel = new QWidget(parent);
     buttonPanel->setFixedHeight(40);
     auto* buttonLayout = new QHBoxLayout(buttonPanel);
     buttonLayout->setContentsMargins(8, 0, 8, 0);
     buttonLayout->addStretch();
+
+    auto* generateButton = new QPushButton("Create", buttonPanel);
+    buttonLayout->addWidget(generateButton);
+    QObject::connect(generateButton, &QPushButton::clicked, app, [parent, kde]() { generatePlot(parent, kde); });
 
     auto* clearButton = new QPushButton("Clear", buttonPanel);
     buttonLayout->addWidget(clearButton);
@@ -66,9 +97,6 @@ int main(int argc, char* argv[]) {
         window.setLayout(layout);
 
         KernelDensityPluginInterface* kde = loadPlugin();
-        kde->setTitle(QStringLiteral("Test Density"));
-        kde->addData({{0.0, 0.1}, {1.0, 0.4}, {2.0, 0.2}});
-
         layout->addWidget(kde->createWidget(), 1);
         initButtonPanel(&window, &app, kde);
         window.show();
