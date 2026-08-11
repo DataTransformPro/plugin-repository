@@ -97,6 +97,10 @@ int main(int argc, char* argv[]) {
         window.setLayout(layout);
 
         KernelDensityPluginInterface* kde = loadPlugin();
+
+        kde->setPen(Qt::red);
+        kde->setAxisPen(Qt::green);
+
         layout->addWidget(kde->createWidget(), 1);
         initButtonPanel(&window, &app, kde);
         window.show();

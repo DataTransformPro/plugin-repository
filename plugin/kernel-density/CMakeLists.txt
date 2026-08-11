@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.21
+        GIT_TAG 0.22
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -90,7 +90,7 @@ if(BUILD_TESTING)
     )
 
     add_executable(run_chart_demo
-            test/runner/mainDemoPlots.cpp
+            test/runner/runDemoPlots.cpp
             ${CHART_LIB_SOURCES}
     )
 

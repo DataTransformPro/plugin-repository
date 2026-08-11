@@ -5,7 +5,6 @@
 #include <stdexcept>
 
 static constexpr double CURVE_LINE_WIDTH = 2.0;
-static constexpr Qt::GlobalColor CURVE_LINE_COLOUR = Qt::blue;
 
 CurvedLinePlot::CurvedLinePlot(QWidget* parent) : Plot(parent) {
 }
@@ -53,6 +52,7 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     // Y axis on left - is actually values
     int left = _plotMargin.left() + digits * 5;
 
+    painter.setPen(QPen(_axisColor));
     // Y axis on left
     QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
 
@@ -99,7 +99,7 @@ void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
     path.moveTo(plotPoints[0]);
 
     if (points == 1) {
-        painter.setPen(QPen(CURVE_LINE_COLOUR, CURVE_LINE_WIDTH));
+        painter.setPen(QPen(_penColor, CURVE_LINE_WIDTH));
         painter.drawPath(path);
         return;
     }
@@ -119,6 +119,6 @@ void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
         path.cubicTo(ctrl1, ctrl2, p2);
     }
 
-    painter.setPen(QPen(CURVE_LINE_COLOUR, CURVE_LINE_WIDTH));
+    painter.setPen(QPen(_penColor, CURVE_LINE_WIDTH));
     painter.drawPath(path);
 }

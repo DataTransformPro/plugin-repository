@@ -12,9 +12,20 @@ static constexpr int LABEL_GAP = 15;
 Plot::Plot(QWidget* parent) : QWidget(parent) {
 }
 
+void Plot::setPen(const QColor& penColor) {
+    _penColor = penColor;
+}
+void Plot::setBrush(const QColor& penColor) {
+    _brushColor = penColor;
+}
+
+void Plot::setAxisPen(const QColor& penColor) {
+    _axisColor = penColor;
+}
+
 void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
-                             const std::vector<int>& ticks) {
-    painter.setPen(QColor(100, 100, 100));
+                             const std::vector<int>& ticks) const {
+    painter.setPen(_axisColor);
     double startY = line.p2().y();
     double x = line.p2().x();
 
@@ -26,8 +37,8 @@ void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickV
 }
 
 void Plot::drawHorizontalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
-                               const std::vector<int>& ticks) {
-    painter.setPen(QColor(100, 100, 100));
+                               const std::vector<int>& ticks) const {
+    painter.setPen(_axisColor);
     double startX = line.p1().x();
     double y = line.p1().y();
 

@@ -71,7 +71,7 @@ void BarPlot::drawBars(QPainter& painter, const QLineF& xLine) const {
     double margin = BAR_PLOT_LEFT_MARGIN;
     double barStart = (xLine.length() - margin) / bars;
     double barWidth = std::max(BAR_MIN_WIDTH, barStart - BAR_GAP);
-    painter.setBrush(Qt::blue);
+    painter.setBrush(_brushColor);
 
     for (int i = 0; i < bars; ++i) {
         double barHeight = _yAxis.toPixelOffset(_data->valueAt(i));

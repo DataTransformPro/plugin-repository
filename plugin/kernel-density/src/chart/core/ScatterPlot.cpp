@@ -4,8 +4,6 @@
 
 static constexpr int SCATTER_POINT_RADIUS = 4;
 
-static constexpr Qt::GlobalColor SCATTER_POINT_COLOUR = Qt::blue;
-
 ScatterPlot::ScatterPlot(QWidget* parent) : Plot(parent) {
 }
 
@@ -73,7 +71,7 @@ void ScatterPlot::paintEvent(QPaintEvent* event) {
     std::vector<double> xTickValues = _xAxis.tickValues();
     drawHorizontalTicks(painter, xTickValues, _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
 
-    painter.setBrush(SCATTER_POINT_COLOUR);
+    painter.setBrush(_brushColor);
     int points = static_cast<int>(_xData->size());
     for (int i = 0; i < points; ++i) {
         double x = xAxisLine.x1() + _xAxis.toPixelOffset(_xData->valueAt(i));

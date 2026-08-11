@@ -30,6 +30,21 @@ void KernelDensityPlugin::addData(const QVector<DensityPoint>& data) const {
     plot->addDataSeries(AxisType::X, seriesX);
     plot->addDataSeries(AxisType::Y, seriesY);
 }
+
+void KernelDensityPlugin::setPen(const QColor& penColor) {
+    auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
+    plot->setPen(penColor);
+}
+void KernelDensityPlugin::setBrush(const QColor& penColor) {
+    auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
+    plot->setBrush(penColor);
+}
+
+void KernelDensityPlugin::setAxisPen(const QColor& penColor) {
+    auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
+    plot->setAxisPen(penColor);
+}
+
 QWidget* KernelDensityPlugin::createWidget() {
     return _chart;
 }
