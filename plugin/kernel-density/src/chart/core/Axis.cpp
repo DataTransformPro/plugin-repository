@@ -20,7 +20,8 @@ Axis::Axis() {
 Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {
 }
 
-Axis::Axis(Axis&& other) noexcept : _line(other._line), _summary(std::move(other._summary)) {
+Axis::Axis(Axis&& other) noexcept
+    : _line(other._line), _summary(std::move(other._summary)), _includeZeroBaseline(other._includeZeroBaseline) {
     other._line = nullptr;
 }
 
@@ -28,6 +29,7 @@ Axis& Axis::operator=(Axis&& other) noexcept {
     if (this != &other) {
         _line = other._line;
         _summary = std::move(other._summary);
+        _includeZeroBaseline = other._includeZeroBaseline;
         other._line = nullptr;
     }
     return *this;
@@ -35,7 +37,10 @@ Axis& Axis::operator=(Axis&& other) noexcept {
 
 double Axis::baseline() const {
     assert(_summary != nullptr && "Axis must have a summary");
-    return std::min(0.0, _summary->min);
+    if (_includeZeroBaseline) {
+        return std::min(0.0, _summary->min);
+    }
+    return _summary->min;
 }
 
 double Axis::tickGap() const {
@@ -76,7 +81,7 @@ double Axis::pixelsPerUnit() const {
 }
 
 /**
- * make last tick slight smaller that end of line
+ * make last tick slightly before end of the line
  * @return
  */
 std::vector<int> Axis::ticks() {
@@ -85,7 +90,10 @@ std::vector<int> Axis::ticks() {
     int total = totalTicks();
     double ppu = pixelsPerUnit();
 
-    for (int i = 1; i <= total; ++i) {
+    // when the baseline isn't pinned to zero, it's the series' own minimum,
+    // so label it too by starting the tick run at the axis line's pixel 0
+    int start = _includeZeroBaseline ? 1 : 0;
+    for (int i = start; i <= total; ++i) {
         ticks.push_back(static_cast<int>(std::round(i * gap * ppu)));
     }
     _ticks = ticks.size();
@@ -101,7 +109,8 @@ std::vector<double> Axis::tickValues() const {
     double gap = tickGap();
     int total = totalTicks();
     double base = baseline();
-    for (int i = 1; i <= total; ++i) {
+    int start = _includeZeroBaseline ? 1 : 0;
+    for (int i = start; i <= total; ++i) {
         values.push_back(base + i * gap);
     }
     return values;
@@ -119,4 +128,8 @@ void Axis::setLine(QLineF* line) {
 
 void Axis::setSummary(const SeriesSummaryPtr& summary) {
     _summary = summary;
+}
+
+void Axis::setIncludeZeroBaseline(bool includeZeroBaseline) {
+    _includeZeroBaseline = includeZeroBaseline;
 }

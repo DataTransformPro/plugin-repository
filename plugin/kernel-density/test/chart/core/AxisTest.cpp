@@ -164,6 +164,22 @@ TEST_CASE("axis - move construction preserves behaviour of the source axis", "[A
     REQUIRE(ticks[0] == 165);
 }
 
+TEST_CASE("axis - setIncludeZeroBaseline(false) starts the axis, and its lowest tick, at the series minimum", "[Axis]") {
+    QLineF line;
+    line.setP1(QPointF(0, 0));
+    line.setP2(QPointF(1000, 0));
+    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(40, 57, 5);
+    Axis ax(&line, s);
+    ax.setIncludeZeroBaseline(false);
+
+    std::vector<int> ticks = ax.ticks();
+    std::vector<double> values = ax.tickValues();
+
+    REQUIRE(ticks.front() == 0);
+    REQUIRE(values.front() == Catch::Approx(40.0));
+    REQUIRE(ax.toPixelOffset(40.0) == Catch::Approx(0.0));
+}
+
 TEST_CASE("axis - move assignment preserves behaviour of the source axis", "[Axis]") {
     QLineF line;
     line.setP1(QPointF(0, 0));

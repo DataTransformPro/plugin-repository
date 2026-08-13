@@ -75,7 +75,7 @@ ChartWidget* buildCurvedLinePlot() {
     std::vector dataX = {7, 17, 25, 26, 26, 33, 44, 46, 61, 73};
     DataSeriesPtr seriesX = std::make_shared<DataSeries<int>>(dataX);
 
-    std::vector dataY = {15, 27, 57, 62, 64, 70, 74, 77, 81, 81};
+    std::vector dataY = {22, 27, 57, 62, 64, 70, 74, 77, 81, 81};
     DataSeriesPtr seriesY = std::make_shared<DataSeries<int>>(dataY);
 
     auto* plotWidget = new CurvedLinePlot();

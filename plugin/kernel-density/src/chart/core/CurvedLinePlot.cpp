@@ -7,6 +7,8 @@
 static constexpr double CURVE_LINE_WIDTH = 2.0;
 
 CurvedLinePlot::CurvedLinePlot(QWidget* parent) : Plot(parent) {
+    _xAxis.setIncludeZeroBaseline(false);
+    _yAxis.setIncludeZeroBaseline(false);
 }
 
 void CurvedLinePlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {

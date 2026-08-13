@@ -15,13 +15,16 @@ class Axis {
     QLineF* _line = nullptr;              // do not own
     SeriesSummaryPtr _summary = nullptr;  // do not own
     size_t _ticks = -1;
+    bool _includeZeroBaseline = true;
 
    public:
     Axis();
     Axis(QLineF* line, const SeriesSummaryPtr& summary);
     ~Axis() = default;
 
-    // scaled correctly for axis length
+    // scaled correctly for axis length - includes a tick at pixel 0 for the
+    // baseline itself when setIncludeZeroBaseline(false) is in effect, so the
+    // series' own minimum gets labelled
     std::vector<int> ticks();
 
     // pixel count for unit value in summary data
@@ -46,6 +49,11 @@ class Axis {
     void setLine(QLineF* line);
     void setSummary(const SeriesSummaryPtr& summary);
 
+    // when true (the default), the axis baseline is 0 unless the series dips
+    // below zero; when false, the axis always starts at the series' own
+    // minimum, regardless of sign
+    void setIncludeZeroBaseline(bool includeZeroBaseline);
+
     Axis(const Axis&) = delete;
     Axis& operator=(const Axis&) = delete;
 
@@ -56,9 +64,8 @@ class Axis {
     double tickGap() const;
     int totalTicks() const;
 
-    // value that sits at the very start (pixel 0) of the axis line - 0 when the
-    // series is all non-negative (preserving the original zero-baseline axis),
-    // or the series' own minimum when it dips below zero
+    // value that sits at the very start (pixel 0) of the axis line - see
+    // setIncludeZeroBaseline()
     double baseline() const;
 };
 #endif  // DTP_AXIS_H

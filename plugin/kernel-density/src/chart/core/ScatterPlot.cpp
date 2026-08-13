@@ -5,6 +5,8 @@
 static constexpr int SCATTER_POINT_RADIUS = 4;
 
 ScatterPlot::ScatterPlot(QWidget* parent) : Plot(parent) {
+    _xAxis.setIncludeZeroBaseline(false);
+    _yAxis.setIncludeZeroBaseline(false);
 }
 
 void ScatterPlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
