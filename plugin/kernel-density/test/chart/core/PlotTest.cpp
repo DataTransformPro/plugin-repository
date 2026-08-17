@@ -8,6 +8,7 @@ class TestablePlot : public Plot {
    public:
     explicit TestablePlot(QWidget* parent = nullptr) : Plot(parent) {
     }
+
     static int callAxisDigits(double n) {
         return axisDigits(n);
     }

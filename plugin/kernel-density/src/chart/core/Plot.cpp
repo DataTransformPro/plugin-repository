@@ -15,6 +15,7 @@ Plot::Plot(QWidget* parent) : QWidget(parent) {
 void Plot::setPen(const QColor& penColor) {
     _penColor = penColor;
 }
+
 void Plot::setBrush(const QColor& penColor) {
     _brushColor = penColor;
 }

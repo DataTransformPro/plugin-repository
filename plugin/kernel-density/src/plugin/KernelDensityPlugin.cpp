@@ -9,9 +9,11 @@ KernelDensityPlugin::KernelDensityPlugin() {
     auto plot = new CurvedLinePlot();
     _chart->addPlot(plot);
 }
+
 KernelDensityPlugin::~KernelDensityPlugin() {
     // let Qt delete the plot?
 }
+
 void KernelDensityPlugin::setTitle(const QString& title) const {
     _chart->setTitle(title.toStdString());
 }
@@ -35,6 +37,7 @@ void KernelDensityPlugin::setPen(const QColor& penColor) {
     auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
     plot->setPen(penColor);
 }
+
 void KernelDensityPlugin::setBrush(const QColor& penColor) {
     auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot());
     plot->setBrush(penColor);

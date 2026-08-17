@@ -22,11 +22,11 @@ class KernelDensityPlugin : public QObject, public KernelDensityPluginInterface 
 
     void clearPlot() const override;
 
-   void setPen(const QColor& penColor) override;
+    void setPen(const QColor& penColor) override;
 
     void setBrush(const QColor& penColor) override;
 
-   void setAxisPen(const QColor& penColor) override;
+    void setAxisPen(const QColor& penColor) override;
 
     bool activateLicense(const QString& pastedLicenseText) override;
     LicenseStatus licenseStatus() const override;

@@ -39,8 +39,10 @@ class DataSeries : public DataSeriesBase {
     using const_iterator = typename std::vector<T>::const_iterator;
 
     DataSeries() = default;
+
     DataSeries(const std::vector<T>& values) : _values(values) {
     }
+
     ~DataSeries() override = default;
 
     void setData(const std::vector<T>& values) {
@@ -88,12 +90,15 @@ class DataSeries : public DataSeriesBase {
     iterator begin() {
         return _values.begin();
     }
+
     iterator end() {
         return _values.end();
     }
+
     const_iterator begin() const {
         return _values.begin();
     }
+
     const_iterator end() const {
         return _values.end();
     }

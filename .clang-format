@@ -27,3 +27,6 @@ AllowShortFunctionsOnASingleLine: None
 
 # No blank lines between declarations/statements - keep everything tight
 MaxEmptyLinesToKeep: 1
+
+# Enforces exactly 1 blank line between consecutive method/function definitions
+SeparateDefinitionBlocks: Always

@@ -10,6 +10,7 @@ static constexpr double BAR_MIN_WIDTH = 1.0;
 
 BarPlot::BarPlot(QWidget* parent) : Plot(parent) {
 }
+
 void BarPlot::addDataSeries(const std::vector<std::string>& labels, const DataSeriesPtr& series) {
     if (labels.size() != series->size()) {
         throw std::invalid_argument("BarPlot: labels and data series must be the same size");
