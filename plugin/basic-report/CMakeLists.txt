@@ -10,7 +10,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 
-find_package(Qt6 COMPONENTS
+find_package(Qt6 6.11...<6.13 COMPONENTS
         Core
         Gui
         Widgets
@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.23.5
+        GIT_TAG 0.24
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -66,9 +66,6 @@ if(BUILD_TESTING)
     target_link_libraries(basic_report_plugin_test PRIVATE
             Catch2::Catch2
             Qt::Core
-            Qt::Widgets
-            Qt::Gui
-            Qt::Test
             plugin_api
     )
 
