@@ -6,6 +6,8 @@
 #include "../../../src/chart/core/DataSeries.h"
 #include "../../../src/chart/core/ScatterPlot.h"
 
+using namespace plg::kde;
+
 TEST_CASE("ScatterPlot addDataSeries accepts equal-size X and Y series", "[ScatterPlot]") {
     ScatterPlot plot;
     DataSeriesPtr x = std::make_shared<DataSeries<int>>(std::vector{1, 2, 3});

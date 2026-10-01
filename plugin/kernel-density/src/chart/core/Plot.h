@@ -5,6 +5,8 @@
 
 #include <QPainter>
 
+namespace plg::kde {
+
 /**
  * Actual plot of chart. Includes Any Axes
  */
@@ -46,5 +48,7 @@ class Plot : public QWidget {
     Plot& operator=(const Plot&) = delete;
     Plot& operator=(const Plot&&) = delete;
 };
+
+}  // namespace plg::kde
 
 #endif  // DTP_PLOTWIDGET_H

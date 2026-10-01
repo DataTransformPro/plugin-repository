@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 
+namespace plg::kde {
+
 static constexpr int SCATTER_POINT_RADIUS = 4;
 
 ScatterPlot::ScatterPlot(QWidget* parent) : Plot(parent) {
@@ -82,3 +84,4 @@ void ScatterPlot::paintEvent(QPaintEvent* event) {
     }
     QWidget::paintEvent(event);
 }
+}  // namespace plg::kde

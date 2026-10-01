@@ -7,6 +7,8 @@
 
 #include "Plot.h"
 
+namespace plg::kde {
+
 class ChartWidget : public QWidget {
     Q_OBJECT
     QVBoxLayout* _mainLayout;
@@ -37,5 +39,7 @@ class ChartWidget : public QWidget {
     ChartWidget& operator=(const ChartWidget&) = delete;
     ChartWidget& operator=(ChartWidget&&) noexcept = delete;
 };
+
+}  // namespace plg::kde
 
 #endif  // DTP_CHARTWIDGET_H

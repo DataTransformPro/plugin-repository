@@ -2,6 +2,8 @@
 
 #include "../../../src/chart/core/Plot.h"
 
+using namespace plg::kde;
+
 namespace {
 // axisDigits() is protected, so expose it through a subclass for direct testing.
 class TestablePlot : public Plot {

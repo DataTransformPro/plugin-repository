@@ -5,6 +5,8 @@
 #include "../../../src/chart/core/BarPlot.h"
 #include "../../../src/chart/core/ChartWidget.h"
 
+using namespace plg::kde;
+
 TEST_CASE("ChartWidget constructor displays the given title", "[ChartWidget]") {
     ChartWidget widget("Sales");
 

@@ -4,6 +4,8 @@
 #include "DataSeries.h"
 #include "Plot.h"
 
+namespace plg::kde {
+
 class CurvedLinePlot : public Plot {
     DataSeriesPtr _xData;
     DataSeriesPtr _yData;
@@ -29,5 +31,7 @@ class CurvedLinePlot : public Plot {
     CurvedLinePlot& operator=(const CurvedLinePlot&) = delete;
     CurvedLinePlot& operator=(CurvedLinePlot&&) noexcept = delete;
 };
+
+}  // namespace plg::kde
 
 #endif  // DTP_CURVEDLINEPLOT_H

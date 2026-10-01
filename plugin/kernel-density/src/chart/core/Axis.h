@@ -4,6 +4,8 @@
 
 #include "DataSeries.h"
 
+namespace plg::kde {
+
 enum class AxisType { X, Y };
 
 /*
@@ -68,4 +70,6 @@ class Axis {
     // setIncludeZeroBaseline()
     double baseline() const;
 };
+}  // namespace plg::kde
+
 #endif  // DTP_AXIS_H

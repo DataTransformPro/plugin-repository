@@ -2,7 +2,7 @@
 
 #include <cmath>  // Required for std::log10, std::ceil, and std::pow
 
-namespace dtp {
+namespace plg::kde {
 double roundUpToPowerOf10(double num) {
     if (num <= 0) {
         return 1;  // Powers of 10 (10^0 = 1) typically handle positive values;
@@ -14,4 +14,4 @@ double roundUpToPowerOf10(double num) {
     double exponent = std::floor(std::log10(num)) + 1;
     return std::pow(10, exponent);
 }
-}  // namespace dtp
+}  // namespace plg::kde

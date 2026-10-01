@@ -1,9 +1,9 @@
 {
   "Name": "KernelDensityPlugin",
-  "KeyInterface": "org.epistatic.KernelDensityPluginInterface/1.0",
+  "KeyInterface": "org.epistatic.KernelDensityPluginInterface/0.9",
   "ImplementedInterfaces": [
-    "org.epistatic.KernelDensityPluginInterface/1.0",
-    "org.epistatic.WidgetPluginInterface/1.0",
-    "org.epistatic.PluginInterface/1.0"
+    "org.epistatic.KernelDensityPluginInterface/0.9",
+    "org.epistatic.WidgetPluginInterface/0.9",
+    "org.epistatic.PluginInterface/0.9"
   ]
 }

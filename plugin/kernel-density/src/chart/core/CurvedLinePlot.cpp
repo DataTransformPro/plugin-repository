@@ -5,6 +5,8 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace plg::kde {
+
 static constexpr double CURVE_LINE_WIDTH = 2.0;
 
 namespace {
@@ -172,3 +174,4 @@ void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
     painter.setPen(QPen(_penColor, CURVE_LINE_WIDTH));
     painter.drawPath(path);
 }
+}  // namespace plg::kde

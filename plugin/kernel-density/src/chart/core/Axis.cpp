@@ -4,6 +4,8 @@
 
 #include "MathUtil.h"
 
+namespace plg::kde {
+
 // for highest tick, always leave this many pixels of fixed space at the top of
 // the line, regardless of the line's length - so it stays correct when the
 // widget is resized
@@ -46,7 +48,7 @@ double Axis::baseline() const {
 double Axis::tickGap() const {
     assert(_summary != nullptr && "Axis must have a summary");
     double span = _summary->max - baseline();
-    double magnitude = dtp::roundUpToPowerOf10(span) / 10;
+    double magnitude = plg::kde::roundUpToPowerOf10(span) / 10;
 
     // prefer the coarsest "nice" step (a decade, or half/a fifth/a tenth of
     // one) that still produces at least MIN_NICE_TICKS gridlines. Without
@@ -133,3 +135,4 @@ void Axis::setSummary(const SeriesSummaryPtr& summary) {
 void Axis::setIncludeZeroBaseline(bool includeZeroBaseline) {
     _includeZeroBaseline = includeZeroBaseline;
 }
+}  // namespace plg::kde

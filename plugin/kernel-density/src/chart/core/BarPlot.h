@@ -4,6 +4,8 @@
 #include "Axis.h"
 #include "DataSeries.h"
 
+namespace plg::kde {
+
 class BarPlot : public Plot {
     DataSeriesPtr _data;
     std::vector<std::string> _labels;
@@ -31,5 +33,7 @@ class BarPlot : public Plot {
     BarPlot(const BarPlot&) = delete;
     BarPlot& operator=(const BarPlot&) = delete;
 };
+
+}  // namespace plg::kde
 
 #endif  // DTP_BARPLOT_H

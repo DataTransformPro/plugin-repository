@@ -1,26 +1,28 @@
 #ifndef DTP_CHARTPLUGIN_H
 #define DTP_CHARTPLUGIN_H
 #include <QObject>
-#include "dtp/WidgetPluginInterface.h"
 #include "dtp/KernelDensityPluginInterface.h"
 #include "../chart/core/ChartWidget.h"
+#include "dtp/WidgetPluginInterface.h"
 
-class KernelDensityPlugin : public QObject, public KernelDensityPluginInterface {
+namespace plg::kde {
+
+class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInterface, public api::WidgetPluginInterface {
     Q_OBJECT
-    Q_INTERFACES(PluginInterface WidgetPluginInterface KernelDensityPluginInterface)
-    Q_PLUGIN_METADATA(IID "org.epistatic.KernelDensityPlugin/1.0" FILE "KernelDensityPlugin.json")
+    Q_INTERFACES(api::KernelDensityPluginInterface api::WidgetPluginInterface)
+    Q_PLUGIN_METADATA(IID "org.epistatic.KernelDensityPlugin/0.9" FILE "KernelDensityPlugin.json")
     ChartWidget* _chart = nullptr;
 
    public:
     KernelDensityPlugin();
     ~KernelDensityPlugin() override;
 
-    void setTitle(const QString& title) const override;
+    void setTitle(const QString& title) override;
     QString pluginName() const override;
     QString pluginDescription() const override;
-    PluginVersion version() const override;
+    api::PluginVersion version() const override;
 
-    void clearPlot() const override;
+    void clearPlot() override;
 
     void setPen(const QColor& penColor) override;
 
@@ -29,11 +31,15 @@ class KernelDensityPlugin : public QObject, public KernelDensityPluginInterface 
     void setAxisPen(const QColor& penColor) override;
 
     bool activateLicense(const QString& pastedLicenseText) override;
-    LicenseStatus licenseStatus() const override;
+
+    api::LicenseStatus licenseStatus() const override;
+
     QDate licenseExpiryDate() const override;
 
-    void addData(const QVector<DensityPoint>& data) const override;
+    void addData(const QVector<api::DensityPoint>& data) override;
 
     QWidget* createWidget() override;
 };
+}  // namespace plg::kde
+
 #endif  // DTP_CHARTPLUGIN_H

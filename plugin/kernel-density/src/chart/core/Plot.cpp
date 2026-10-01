@@ -6,6 +6,8 @@
 
 #include "MathUtil.h"
 
+namespace plg::kde {
+
 static constexpr int TICK_SIZE = 5;
 static constexpr int LABEL_GAP = 15;
 
@@ -58,3 +60,4 @@ int Plot::axisDigits(double n) {
     }
     return static_cast<int>(std::abs(std::floor(std::log10(magnitude)))) + 1;
 }
+}  // namespace plg::kde

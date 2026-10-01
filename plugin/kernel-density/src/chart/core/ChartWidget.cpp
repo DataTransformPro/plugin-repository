@@ -5,6 +5,8 @@
 #include <QVBoxLayout>
 #include <iostream>
 
+namespace plg::kde {
+
 const static int STRETCH = 1;
 
 ChartWidget::ChartWidget(const std::string& title, QWidget* parent) : QWidget(parent) {
@@ -46,3 +48,4 @@ void ChartWidget::showEvent(QShowEvent* event) {
 
     QWidget::showEvent(event);
 }
+}  // namespace plg::kde

@@ -9,7 +9,6 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-
 find_package(Qt6 6.11...<6.13 COMPONENTS
         Core
         Gui
@@ -21,7 +20,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.23.2
+        GIT_TAG 0.25
 )
 FetchContent_MakeAvailable(plugin_api)
 

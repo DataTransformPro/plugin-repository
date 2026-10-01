@@ -6,6 +6,8 @@
 #include "../../../src/chart/core/BarPlot.h"
 #include "../../../src/chart/core/DataSeries.h"
 
+using namespace plg::kde;
+
 TEST_CASE("BarPlot addDataSeries accepts labels and data of matching size", "[BarPlot]") {
     BarPlot plot;
     std::vector<std::string> labels = {"Tom", "Adam", "Paul"};

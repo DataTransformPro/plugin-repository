@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <stdexcept>
 
+namespace plg::kde {
+
 static constexpr int BAR_GAP = 20;
 static constexpr int BAR_PLOT_LEFT_MARGIN = 10;
 static constexpr int BAR_PLOT_X_LABEL_GAP = 15;
@@ -89,3 +91,4 @@ void BarPlot::drawBarPlotLabel(QPainter& painter, double barX, double barY, doub
     double middleBar = barX + (barWidth / 2) - (textWidth / 2);
     painter.drawText(middleBar, barY + BAR_PLOT_X_LABEL_GAP, text);
 }
+}  // namespace plg::kde

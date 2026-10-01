@@ -7,6 +7,8 @@
 #include "../../../src/chart/core/DataSeries.h"
 #include "catch2/matchers/catch_matchers.hpp"
 
+using namespace plg::kde;
+
 TEST_CASE("basic double", "[DataSeries]") {
     DataSeries<double> series;
     std::vector data = {1.0, 2.0, 3.0, 4.0};

@@ -21,7 +21,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.24
+        GIT_TAG 0.25
 )
 FetchContent_MakeAvailable(plugin_api)
 

@@ -1,6 +1,8 @@
 #include "BasicReportPlugin.h"
 #include "../report/Generator.h"
 
+namespace plg::report {
+
 BasicReportPlugin::BasicReportPlugin() {
 }
 
@@ -15,11 +17,11 @@ QString BasicReportPlugin::pluginDescription() const {
     return QStringLiteral("Generate Report for each column in a single data file");
 }
 
-PluginVersion BasicReportPlugin::version() const {
+api::PluginVersion BasicReportPlugin::version() const {
     return {0, 1, 0};
 }
 
-QString BasicReportPlugin::createReport(const FileReport& fileReport) {
+QString BasicReportPlugin::createReport(const api::FileReport& fileReport) {
     Generator generator;
     QString finished = generator.createReport(fileReport);
     return finished;
@@ -29,10 +31,11 @@ bool BasicReportPlugin::activateLicense(const QString& pastedLicenseText) {
     return true;
 }
 
-LicenseStatus BasicReportPlugin::licenseStatus() const {
-    return LicenseStatus::Valid;
+api::LicenseStatus BasicReportPlugin::licenseStatus() const {
+    return api::LicenseStatus::Valid;
 }
 
 QDate BasicReportPlugin::licenseExpiryDate() const {
     return QDate::currentDate().addYears(100);
 }
+}  // namespace plg::report

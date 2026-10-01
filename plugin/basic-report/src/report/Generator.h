@@ -1,8 +1,9 @@
 #ifndef DTP_GENERATOR_H
 #define DTP_GENERATOR_H
 #include "dtp/model/FileReport.h"
-#include <QString>
 #include <QVector>
+
+namespace plg::report {
 
 class Generator {
     QString _header;
@@ -13,7 +14,7 @@ class Generator {
     Generator() = default;
     ~Generator() = default;
 
-    QString createReport(const FileReport& report);
+    QString createReport(const api::FileReport& report);
 
     Generator(const Generator&) = delete;
     Generator(Generator&&) noexcept = default;
@@ -21,11 +22,15 @@ class Generator {
     Generator& operator=(Generator&&) noexcept = delete;
 
    private:
-    void generateHeader(const FileReport& report);
-    void generateColumns(const QVector<ColumnReport>& data);
-    void generateSingleColumn(const ColumnReport& data);
-    void generateFooter(const FileReport& report);
+    void generateHeader(const api::FileReport& report);
+    void generateColumns(const QVector<api::ColumnReport>& data);
+
+    void generateSingleColumn(const api::ColumnReport& data);
+
+    void generateFooter(const api::FileReport& report);
 
 };
+
+}  // namespace plg::report
 
 #endif  // DTP_GENERATOR_H

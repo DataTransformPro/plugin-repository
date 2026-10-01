@@ -6,6 +6,8 @@
 #include "../../../src/chart/core/Axis.h"
 #include "catch2/matchers/catch_matchers.hpp"
 
+using namespace plg::kde;
+
 TEST_CASE("axis - more than 1", "[Axis]") {
     QLineF line;
     // line is 1000 pixels long

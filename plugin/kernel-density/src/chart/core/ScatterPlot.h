@@ -4,6 +4,8 @@
 #include "DataSeries.h"
 #include "Plot.h"
 
+namespace plg::kde {
+
 class ScatterPlot : public Plot {
     DataSeriesPtr _xData;
     DataSeriesPtr _yData;
@@ -27,5 +29,7 @@ class ScatterPlot : public Plot {
     ScatterPlot& operator=(const ScatterPlot&) = delete;
     ScatterPlot& operator=(ScatterPlot&&) noexcept = delete;
 };
+
+}  // namespace plg::kde
 
 #endif  // DTP_SCATTERPLOT_H

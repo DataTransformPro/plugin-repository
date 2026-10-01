@@ -5,6 +5,8 @@
 
 #include "../../../src/chart/core/SeriesSummary.h"
 
+using namespace plg::kde;
+
 TEST_CASE("SeriesSummary aggregate initialization sets all fields", "[SeriesSummary]") {
     SeriesSummary summary{1.0, 99.0, 42.0};
 

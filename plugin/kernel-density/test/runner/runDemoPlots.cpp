@@ -12,6 +12,8 @@
 #include "../../src/chart/core/CurvedLinePlot.h"
 #include "../../src/chart/core/ScatterPlot.h"
 
+using namespace plg::kde;
+
 void initButtonPanel(QWidget* parent, QApplication* app) {
     auto* buttonPanel = new QWidget(parent);
     buttonPanel->setFixedHeight(40);

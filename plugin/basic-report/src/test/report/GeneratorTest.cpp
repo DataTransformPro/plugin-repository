@@ -4,6 +4,8 @@
 
 #include <iostream>
 
+using namespace plg::report;
+
 // TEST_CASE("createReport includes the file path, row count and column count in the header", "[Generator]") {
 //     FileReport report;
 //     report.path = "/data/sample.csv";
@@ -33,14 +35,14 @@
 // }
 
 TEST_CASE("createReport 3", "[Generator]") {
-    ColumnReport column;
+    api::ColumnReport column;
     column.name = "age";
     column.position = 0;
     column.type = "int";
     column.data.insert("min", "0");
     column.data.insert("max", "99");
 
-    FileReport report;
+    api::FileReport report;
     report.path = "/data/people.csv";
     report.rows = 10;
     report.columns = 1;

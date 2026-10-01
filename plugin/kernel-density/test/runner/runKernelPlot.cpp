@@ -13,13 +13,12 @@
 #include "dtp/PluginInterface.h"
 #include "dtp/KernelDensityPluginInterface.h"
 
-class KernelDensityInterface;
 
-void clearPlot(KernelDensityPluginInterface* kde) {
+void clearPlot(api::KernelDensityPluginInterface* kde) {
     kde->clearPlot();
 }
 
-void generatePlot(QWidget* parent, KernelDensityPluginInterface* kde) {
+void generatePlot(QWidget* parent, api::KernelDensityPluginInterface* kde) {
     kde->clearPlot();
     std::random_device rd;
 
@@ -32,11 +31,11 @@ void generatePlot(QWidget* parent, KernelDensityPluginInterface* kde) {
     // 4. Generate the random number
     int random_num = distrib(gen);
     std::cout << "Random number: " << random_num << std::endl;
-    QVector<DensityPoint> data;
+    QVector<api::DensityPoint> data;
     kde->setTitle(QStringLiteral("Test Density"));
 
     for (int i = 0; i < random_num; i++) {
-        DensityPoint point;
+        api::DensityPoint point;
         point.x = distrib(gen);
         point.density = distrib(gen);
         data.append(point);
@@ -45,7 +44,7 @@ void generatePlot(QWidget* parent, KernelDensityPluginInterface* kde) {
     parent->update();
 }
 
-void initButtonPanel(QWidget* parent, QApplication* app, KernelDensityPluginInterface* kde) {
+void initButtonPanel(QWidget* parent, QApplication* app, api::KernelDensityPluginInterface* kde) {
     auto* buttonPanel = new QWidget(parent);
     buttonPanel->setFixedHeight(40);
     auto* buttonLayout = new QHBoxLayout(buttonPanel);
@@ -67,14 +66,14 @@ void initButtonPanel(QWidget* parent, QApplication* app, KernelDensityPluginInte
     parent->layout()->addWidget(buttonPanel);
 }
 
-KernelDensityPluginInterface* loadPlugin() {
+api::KernelDensityPluginInterface* loadPlugin() {
     // pluginLibrary lives at the project root
     QDir pluginsDir(QStringLiteral(PLUGIN_LIBRARY_DIR));
 
     QPluginLoader loader(pluginsDir.absoluteFilePath("kernel_density_plugin.dylib"));
     QObject* plugin = loader.instance();
 
-    KernelDensityPluginInterface* densityPlugin = qobject_cast<KernelDensityPluginInterface*>(plugin);
+    api::KernelDensityPluginInterface* densityPlugin = qobject_cast<api::KernelDensityPluginInterface*>(plugin);
     if (!densityPlugin) {
         std::cout << "Failed to load kernel_density_plugin plugin: " << loader.errorString().toStdString() << std::endl;
         throw std::runtime_error("Failed to load kernel_density_plugin plugin");
@@ -96,12 +95,14 @@ int main(int argc, char* argv[]) {
         layout->setSpacing(0);
         window.setLayout(layout);
 
-        KernelDensityPluginInterface* kde = loadPlugin();
+        api::KernelDensityPluginInterface* kde = loadPlugin();
 
         kde->setPen(Qt::red);
         kde->setAxisPen(Qt::green);
 
-        layout->addWidget(kde->createWidget(), 1);
+        QWidget* chart = nullptr;
+        QMetaObject::invokeMethod(dynamic_cast<QObject*>(kde), "createWidget", Q_RETURN_ARG(QWidget*, chart));
+        layout->addWidget(chart, 1);
         initButtonPanel(&window, &app, kde);
         window.show();
         return app.exec();

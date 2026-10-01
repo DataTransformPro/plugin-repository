@@ -6,6 +6,8 @@
 
 #include "SeriesSummary.h"
 
+namespace plg::kde {
+
 /**
  * Non-template interface shared by all DataSeries<T> instantiations, so
  * heterogeneous series can be stored and owned via a single pointer type.
@@ -111,4 +113,6 @@ class DataSeries : public DataSeriesBase {
 
 typedef std::shared_ptr<DataSeries<double>> DataSeriesDoublePtr;
 typedef std::shared_ptr<DataSeries<int>> DataSeriesIntPtr;
+}  // namespace plg::kde
+
 #endif  // DTP_DATASERIES_H
