@@ -9,7 +9,7 @@ All paths in this document are relative to the repo root (the directory containi
 
 - Location: `.` (repo root)
 - CLAUDE.md: `CLAUDE.md`
-- Source code: `src/`; `test/` if it exists (none yet)
+- Source code: each plugin is in a directory under `plugin/`. Examine each plugin as a separate entity. Each plugin has its own `src/` and `test/` directories.
 
 Ignore:
 - `build*/`, `cmake-build-*/`, `temp/`, `ai/`
@@ -22,7 +22,7 @@ Source Code Custom Rules:
 
 ## Execution
 
-Every run is a full review of every file under `src/` (and `test/` if present), excluding ignored paths. There is no state file or incremental mode: the repo is small enough to re-review each time.
+There is no state file or incremental mode: the repo is small enough to re-review each time.
 
 Each finding has `type` (Deduction/Addition), `sev`, `loc`, `line`, `issue` (the problem *and* why it matters, in one sentence, folding the impact in as a clause "X, so Y"), `fix` (one sentence, code hint only if genuinely non-obvious), `pts`, and `conf` (0-100, the reviewer's confidence the finding is real; see Confidence Gating below). Each finding belongs to exactly one file (pick the primary file if a fix spans two).
 
@@ -66,7 +66,7 @@ Evaluate against these six dimensions:
 
 **Readability & Maintainability** — clear, self-documenting naming; code duplication (DRY); comments that explain why, not what.
 
-**Test Coverage** — this repo is header-only and currently has no tests and no coverage script. While that holds, record `coverage` as N/A with 0 points (note it in the report and recommend adding a test target) rather than scoring 0% as CRITICAL. Once a test target and coverage script exist (e.g. `script/run_coverage.sh` writing `build-coverage/coverage_html/index.html`), use the function coverage percentage as a scored item (see Point Values):
+**Test Coverage** — some plugins have tests, but the repo has no coverage script. While that holds, record `coverage` as N/A with 0 points (note it in the report and recommend adding a coverage script) rather than scoring 0% as CRITICAL. Once a coverage script exists (e.g. `script/run_coverage.sh` writing `build-coverage/coverage_html/index.html`), use the function coverage percentage as a scored item (see Point Values):
 
 | Function coverage | Rating |
 |---|---|
@@ -206,7 +206,7 @@ A prioritized, bulleted list of actionable refactoring tasks, ordered by points-
 
 ## Save
 
-Save the report to `temp/plugin-api_YYYY_MM_DD_HH_MM_SS.md`.
+Save the report to `temp/cpp_check_YYYY_MM_DD_HH_MM_SS.md`.
 
 At the top of the file:
 1) Print the LLM model used to generate the report.
