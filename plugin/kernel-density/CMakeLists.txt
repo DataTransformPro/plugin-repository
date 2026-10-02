@@ -20,7 +20,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.25
+        GIT_TAG 0.26
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -45,7 +45,26 @@ add_library(kernel_density_plugin SHARED
         src/plugin/KernelDensityPlugin.cpp
         src/plugin/KernelDensityPlugin.h
         src/plugin/Version.h
+        src/plugin/KernelDensityPlugin.json.in
 )
+
+# single source of truth for the plugin interface version: it is passed to the
+# compiler (and moc) for Version.h, and substituted into the plugin metadata json
+# that Q_PLUGIN_METADATA embeds. moc finds the generated json via the include path
+set(DTP_KDE_PLUGIN_VERSION "0.9.0")
+configure_file(src/plugin/KernelDensityPlugin.json.in
+        ${CMAKE_CURRENT_BINARY_DIR}/KernelDensityPlugin.json @ONLY)
+target_include_directories(kernel_density_plugin PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_compile_definitions(kernel_density_plugin PRIVATE DTP_KDE_PLUGIN_VERSION="${DTP_KDE_PLUGIN_VERSION}")
+
+# split into numeric parts for KernelDensityPlugin::version()
+if(NOT DTP_KDE_PLUGIN_VERSION MATCHES "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+    message(FATAL_ERROR "DTP_KDE_PLUGIN_VERSION must be major.minor.patch, got '${DTP_KDE_PLUGIN_VERSION}'")
+endif()
+target_compile_definitions(kernel_density_plugin PRIVATE
+        DTP_KDE_PLUGIN_VERSION_MAJOR=${CMAKE_MATCH_1}
+        DTP_KDE_PLUGIN_VERSION_MINOR=${CMAKE_MATCH_2}
+        DTP_KDE_PLUGIN_VERSION_PATCH=${CMAKE_MATCH_3})
 
 target_link_libraries(kernel_density_plugin
         Qt::Core

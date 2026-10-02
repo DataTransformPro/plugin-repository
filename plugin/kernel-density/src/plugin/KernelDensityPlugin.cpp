@@ -130,7 +130,7 @@ QWidget* KernelDensityPlugin::createWidget() {
 }
 
 api::PluginVersion KernelDensityPlugin::version() const {
-    return {0, 1, 0};
+    return {DTP_KDE_PLUGIN_VERSION_MAJOR, DTP_KDE_PLUGIN_VERSION_MINOR, DTP_KDE_PLUGIN_VERSION_PATCH};
 }
 
 bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) {

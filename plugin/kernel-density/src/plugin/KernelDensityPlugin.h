@@ -12,16 +12,20 @@ namespace plg::kde {
 class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInterface, public api::WidgetPluginInterface {
     Q_OBJECT
     Q_INTERFACES(api::KernelDensityPluginInterface api::WidgetPluginInterface)
-    Q_PLUGIN_METADATA(IID DTP_PLUGIN_INTERFACE("org.epistatic.KernelDensityPluginInterface") FILE "KernelDensityPlugin.json")
+    Q_PLUGIN_METADATA(IID DTP_KDE_PLUGIN_INTERFACE("org.epistatic.KernelDensityPluginInterface") FILE "KernelDensityPlugin.json")
     QPointer<ChartWidget> _chart;
 
    public:
     KernelDensityPlugin();
+
     ~KernelDensityPlugin() override;
 
     void setTitle(const QString& title) override;
+
     QString pluginName() const override;
+
     QString pluginDescription() const override;
+
     api::PluginVersion version() const override;
 
     void clearPlot() override;

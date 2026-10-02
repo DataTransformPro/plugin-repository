@@ -47,3 +47,43 @@ Catch2 options work as usual, for example `./build-debug/kernel_density_plugin_t
 
 `kernel_density_plugin` is a shared library and can't be run directly. In CLion, use the targets above
 for run configurations.
+
+## Versioning and releases
+
+`DTP_KDE_PLUGIN_VERSION` in `CMakeLists.txt` is the plugin's only version, in `major.minor.patch`
+form (configure fails otherwise). CMake uses it for:
+
+- the plugin IID, through `DTP_KDE_PLUGIN_INTERFACE` in `src/plugin/Version.h`
+- the generated `KernelDensityPlugin.json` that `Q_PLUGIN_METADATA` embeds, from
+  `src/plugin/KernelDensityPlugin.json.in`
+- `KernelDensityPlugin::version()`, through the `DTP_KDE_PLUGIN_VERSION_MAJOR`/`_MINOR`/`_PATCH`
+  compile definitions
+
+Don't hard-code the version in the json template, headers or `version()`.
+
+The version is also the interface version, so it must equal the version in the `Q_DECLARE_INTERFACE`
+IIDs of the `plugin-api` tag in `FetchContent_Declare`. The host matches them as strings, so
+`"0.9.0"` never matches `"0.9"`.
+
+### Creating a release
+
+1. If moving to a new `plugin-api` release, update `GIT_TAG` in `FetchContent_Declare` in
+   `CMakeLists.txt`.
+2. Set `DTP_KDE_PLUGIN_VERSION` in `CMakeLists.txt` to the new version.
+3. Build and test a Release build from this directory:
+
+   ```sh
+   cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+   cmake --build build-release
+   ctest --test-dir build-release --output-on-failure
+   ```
+
+   The post-build step copies `kernel_density_plugin.dylib` to `<repo>/pluginLibrary/`.
+4. Check the generated `build-release/KernelDensityPlugin.json` shows the new version.
+5. Commit, then tag the release with the plugin name and version, and push:
+
+   ```sh
+   git commit -am "kernel-density <version>"
+   git tag kernel-density-<version>
+   git push origin main kernel-density-<version>
+   ```

@@ -1,0 +1,9 @@
+{
+  "Name": "KernelDensityPlugin",
+  "KeyInterface": "org.epistatic.KernelDensityPluginInterface/@DTP_KDE_PLUGIN_VERSION@",
+  "ImplementedInterfaces": [
+    "org.epistatic.KernelDensityPluginInterface/@DTP_KDE_PLUGIN_VERSION@",
+    "org.epistatic.WidgetPluginInterface/@DTP_KDE_PLUGIN_VERSION@",
+    "org.epistatic.PluginInterface/@DTP_KDE_PLUGIN_VERSION@"
+  ]
+}
