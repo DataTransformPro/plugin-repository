@@ -90,7 +90,7 @@ void CurvedLinePlot::clear() {
 }
 
 void CurvedLinePlot::paintEvent(QPaintEvent* event) {
-    if (!_xData || !_yData) {
+    if (!_xData || !_yData || _xData->size() == 0 || _yData->size() == 0) {
         QWidget::paintEvent(event);
         return;
     }
@@ -105,7 +105,7 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     int digits = axisDigits(ySummary->max);
 
     // Y axis on left - is actually values
-    int left = _plotMargin.left() + digits * 5;
+    const int left = _plotMargin.left() + digits * 5;
 
     painter.setPen(QPen(_axisColor));
     // Y axis on left

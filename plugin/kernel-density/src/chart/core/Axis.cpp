@@ -1,6 +1,7 @@
 #include "Axis.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "MathUtil.h"
 
@@ -64,12 +65,12 @@ double Axis::tickGap() const {
 }
 
 int Axis::totalTicks() const {
-    int ticks = static_cast<int>(std::ceil((_summary->max - baseline()) / tickGap()));
-    if (ticks < 3)
-        ticks = 4;
-    else if (ticks > 10)
-        ticks = 10;
-    return ticks;
+    double ticks = std::ceil((_summary->max - baseline()) / tickGap());
+    if (!(ticks >= 3))
+        return 4;
+    if (ticks > 10)
+        return 10;
+    return static_cast<int>(ticks);
 }
 
 double Axis::pixelsPerUnit() const {

@@ -28,7 +28,7 @@ void BarPlot::clear() {
 }
 
 void BarPlot::paintEvent(QPaintEvent* event) {
-    if (!_data) {
+    if (!_data || _data->size() == 0) {
         QWidget::paintEvent(event);
         return;
     }

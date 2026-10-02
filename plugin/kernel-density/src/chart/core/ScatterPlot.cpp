@@ -35,7 +35,7 @@ void ScatterPlot::clear() {
 }
 
 void ScatterPlot::paintEvent(QPaintEvent* event) {
-    if (!_xData || !_yData) {
+    if (!_xData || !_yData || _xData->size() == 0 || _yData->size() == 0) {
         QWidget::paintEvent(event);
         return;
     }

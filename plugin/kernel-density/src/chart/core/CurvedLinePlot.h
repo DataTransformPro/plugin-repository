@@ -13,23 +13,27 @@ class CurvedLinePlot : public Plot {
     Axis _yAxis;
 
    public:
-    CurvedLinePlot(QWidget* parent = nullptr);
+    explicit CurvedLinePlot(QWidget* parent = nullptr);
+
     ~CurvedLinePlot() override = default;
 
     void addDataSeries(AxisType axis, const DataSeriesPtr& series);
 
     void clear() override;
 
+    CurvedLinePlot(const CurvedLinePlot&) = delete;
+
+    CurvedLinePlot(CurvedLinePlot&&) noexcept = delete;
+
+    CurvedLinePlot& operator=(const CurvedLinePlot&) = delete;
+
+    CurvedLinePlot& operator=(CurvedLinePlot&&) noexcept = delete;
+
    protected:
     void paintEvent(QPaintEvent* event) override;
 
    private:
     void drawCurve(QPainter& painter, const QLineF& xLine) const;
-
-    CurvedLinePlot(const CurvedLinePlot&) = delete;
-    CurvedLinePlot(CurvedLinePlot&&) noexcept = delete;
-    CurvedLinePlot& operator=(const CurvedLinePlot&) = delete;
-    CurvedLinePlot& operator=(CurvedLinePlot&&) noexcept = delete;
 };
 
 }  // namespace plg::kde

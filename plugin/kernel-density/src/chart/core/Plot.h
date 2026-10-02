@@ -21,7 +21,7 @@ class Plot : public QWidget {
     QColor _axisColor = QColor(100, 100, 100);
 
    public:
-    Plot(QWidget* parent = nullptr);
+    explicit Plot(QWidget* parent = nullptr);
     ~Plot() override = default;
 
     // reset any plotted data so the widget renders empty, without destroying it
@@ -33,6 +33,14 @@ class Plot : public QWidget {
 
     virtual void setAxisPen(const QColor& penColor);
 
+    Plot(const Plot&) = delete;
+
+    Plot(const Plot&&) = delete;
+
+    Plot& operator=(const Plot&) = delete;
+
+    Plot& operator=(const Plot&&) = delete;
+
    protected:
     QMargins _plotMargin = {30, 5, 5, 30};  // LTRB
     static int axisDigits(double n);
@@ -41,12 +49,6 @@ class Plot : public QWidget {
 
     void drawHorizontalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
                              const std::vector<int>& ticks) const;
-
-   private:
-    Plot(const Plot&) = delete;
-    Plot(const Plot&&) = delete;
-    Plot& operator=(const Plot&) = delete;
-    Plot& operator=(const Plot&&) = delete;
 };
 
 }  // namespace plg::kde

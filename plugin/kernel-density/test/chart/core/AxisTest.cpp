@@ -2,6 +2,7 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <limits>
 
 #include "../../../src/chart/core/Axis.h"
 #include "catch2/matchers/catch_matchers.hpp"
@@ -85,11 +86,13 @@ TEST_CASE("axis - totalTicks still clamps to a minimum of 4 for a degenerate zer
     // the span is exactly 0 - no nice step can produce a real tick count, so
     // totalTicks() falls back to its minimum-of-4 clamp
     SeriesSummaryPtr s = std::make_shared<SeriesSummary>(-5, -5, 3);
-    Axis ax(&line, s);
 
-    std::vector<int> ticks = ax.ticks();
-    REQUIRE(ticks.size() == 4);
-    REQUIRE(ax.tickCount() == 4);
+    Axis zeroBaseline(&line, s);
+    REQUIRE(zeroBaseline.ticks().size() == 4);
+
+    Axis minBaseline(&line, s);
+    minBaseline.setIncludeZeroBaseline(false);
+    REQUIRE(minBaseline.ticks().size() == 5);  // 4 ticks plus the baseline tick at pixel 0
 }
 
 TEST_CASE("axis - tickValues returns round-number data-space values", "[Axis]") {
@@ -195,4 +198,19 @@ TEST_CASE("axis - move assignment preserves behaviour of the source axis", "[Axi
     std::vector<int> ticks = target.ticks();
     REQUIRE(target.pixelsPerUnit() == Catch::Approx(16.5));
     REQUIRE(ticks[0] == 165);
+}
+
+TEST_CASE("axis - an empty series summary falls back to the minimum tick count", "[Axis]") {
+    QLineF line;
+    line.setP1(QPointF(0, 0));
+    line.setP2(QPointF(1000, 0));
+    // what DataSeries::summary() returns for an empty series
+    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest(), 0);
+
+    Axis zeroBaseline(&line, s);
+    REQUIRE(zeroBaseline.ticks().size() == 4);
+
+    Axis minBaseline(&line, s);
+    minBaseline.setIncludeZeroBaseline(false);
+    REQUIRE(minBaseline.ticks().size() == 5);  // 4 ticks plus the baseline tick at pixel 0
 }
