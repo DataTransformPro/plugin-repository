@@ -20,7 +20,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.26
+        GIT_TAG 0.26.1
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -51,7 +51,7 @@ add_library(kernel_density_plugin SHARED
 # single source of truth for the plugin interface version: it is passed to the
 # compiler (and moc) for Version.h, and substituted into the plugin metadata json
 # that Q_PLUGIN_METADATA embeds. moc finds the generated json via the include path
-set(DTP_KDE_PLUGIN_VERSION "0.9.0")
+set(DTP_KDE_PLUGIN_VERSION "0.10.0")
 configure_file(src/plugin/KernelDensityPlugin.json.in
         ${CMAKE_CURRENT_BINARY_DIR}/KernelDensityPlugin.json @ONLY)
 target_include_directories(kernel_density_plugin PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

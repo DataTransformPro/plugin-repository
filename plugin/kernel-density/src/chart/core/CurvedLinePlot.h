@@ -19,6 +19,10 @@ class CurvedLinePlot : public Plot {
 
     void addDataSeries(AxisType axis, const DataSeriesPtr& series);
 
+    // replaces both series together, validating them against each other rather
+    // than against any previously held series
+    void setData(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries);
+
     void clear() override;
 
     CurvedLinePlot(const CurvedLinePlot&) = delete;

@@ -59,8 +59,7 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
                 seriesY->add(point.density);
             }
 
-            plot->addDataSeries(AxisType::X, seriesX);
-            plot->addDataSeries(AxisType::Y, seriesY);
+            plot->setData(seriesX, seriesY);
         } else {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::addData: plot is not a CurvedLinePlot";
         }

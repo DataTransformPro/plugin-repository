@@ -11,7 +11,7 @@ namespace plg::kde {
 
 class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInterface, public api::WidgetPluginInterface {
     Q_OBJECT
-    Q_INTERFACES(api::KernelDensityPluginInterface api::WidgetPluginInterface)
+    Q_INTERFACES(api::PluginInterface api::KernelDensityPluginInterface api::WidgetPluginInterface)
     Q_PLUGIN_METADATA(IID DTP_KDE_PLUGIN_INTERFACE("org.epistatic.KernelDensityPluginInterface") FILE "KernelDensityPlugin.json")
     QPointer<ChartWidget> _chart;
 

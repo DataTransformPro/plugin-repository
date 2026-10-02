@@ -83,6 +83,16 @@ void CurvedLinePlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
     }
 }
 
+void CurvedLinePlot::setData(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries) {
+    if (xSeries->size() != ySeries->size()) {
+        throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size. x: " + std::to_string(xSeries->size()) +
+                                    " y: " + std::to_string(ySeries->size()));
+    }
+    _xData = xSeries;
+    _yData = ySeries;
+    update();
+}
+
 void CurvedLinePlot::clear() {
     _yData.reset();
     _xData.reset();
