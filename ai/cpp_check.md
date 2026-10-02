@@ -19,6 +19,7 @@ Ignore:
 Source Code Custom Rules:
 - If identical or similar if/else blocks differ only in widget and value - this is OK - I do not want to use a lambda.
 - get and set prefixes are not required on getters and setters.
+- Never let exceptions cross the plugin boundary: every method implementing a plugin interface (`PluginInterface`, `WidgetPluginInterface`, `KernelDensityPluginInterface`, etc.) must catch any exception thrown by the code it calls (including `std::bad_alloc` from `std::make_shared`/containers) and handle it inside the plugin. Flag any interface method where an exception can escape to the host as [CRITICAL], since the host and plugin are separate binaries and an escaping exception can terminate the host.
 
 ## Execution
 
