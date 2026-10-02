@@ -206,7 +206,7 @@ A prioritized, bulleted list of actionable refactoring tasks, ordered by points-
 
 ## Save
 
-Save the report to `temp/cpp_check_YYYY_MM_DD_HH_MM_SS.md`.
+Save a separate report for each plugin to `temp/<plugin>_cpp_check_YYYY_MM_DD_HH_MM_SS.md`.
 
 At the top of the file:
 1) Print the LLM model used to generate the report.
