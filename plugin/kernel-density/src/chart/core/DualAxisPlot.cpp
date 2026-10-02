@@ -41,18 +41,8 @@ QLineF DualAxisPlot::layoutBothAxes(QPainter& painter) {
     const int plotWidth = rect().width();
     const int plotHeight = rect().height();
 
-    int digits = axisDigits(ySummary->min, ySummary->max);
-
-    // Y axis on left - is actually values
-    const int left = _plotMargin.left() + digits * Y_AXIS_MARGIN_PER_DIGIT;
-
-    painter.setPen(QPen(_axisColor));
-    QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
-    _yAxis.setLine(yAxisLine);
-    _yAxis.setSummary(ySummary);
-    painter.drawLine(yAxisLine);
-    const std::vector<int> yTicks = _yAxis.ticks();
-    drawVerticalTicks(painter, _yAxis.tickValues(), _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
+    const QLineF yAxisLine = layoutYAxis(painter, _yAxis, ySummary);
+    const double left = yAxisLine.x1();
 
     // X axis on bottom
     const int bottomY = plotHeight - _plotMargin.bottom();
@@ -60,7 +50,7 @@ QLineF DualAxisPlot::layoutBothAxes(QPainter& painter) {
     painter.drawLine(xAxisLine);
     _xAxis.setLine(xAxisLine);
     _xAxis.setSummary(xSummary);
-    digits = axisDigits(xSummary->min, xSummary->max);
+    const int digits = axisDigits(xSummary->min, xSummary->max);
     const std::vector<int> xTicks = _xAxis.ticks();
     drawHorizontalTicks(painter, _xAxis.tickValues(), _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
 

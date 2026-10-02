@@ -251,7 +251,7 @@ TEST_CASE("axis - an empty series summary falls back to the minimum tick count",
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
     // what DataSeries::summary() returns for an empty series
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest(), 0);
+    SeriesSummaryPtr s = std::make_shared<SeriesSummary>((std::numeric_limits<double>::max)(), std::numeric_limits<double>::lowest(), 0);
 
     Axis zeroBaseline(line, s);
     REQUIRE(zeroBaseline.ticks().size() == 4);

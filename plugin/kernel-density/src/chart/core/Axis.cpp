@@ -24,7 +24,7 @@ Axis::Axis(const QLineF& line, const SeriesSummaryPtr& summary) : _line(line), _
 double Axis::baseline() const {
     assert(_summary != nullptr && "Axis must have a summary");
     if (_includeZeroBaseline) {
-        return std::min(0.0, _summary->min);
+        return (std::min)(0.0, _summary->min);
     }
     return _summary->min;
 }
@@ -57,6 +57,10 @@ int Axis::totalTicks() const {
 }
 
 double Axis::pixelsPerUnit() const {
+    if (_summary == nullptr) {
+        return 0.0;
+    }
+
     // scale so the highest tick (totalTicks() * tickGap()) lands exactly TOP_GAP
     // pixels below the top of the line, no matter how long the line currently is.
     // Kept as a double (not truncated) since ticks() multiplies this by values up
@@ -68,7 +72,7 @@ double Axis::pixelsPerUnit() const {
 
 /**
  * make last tick slightly before end of the axis line
- * @return
+ * @return pixel offset of each tick along the axis line, from its start
  */
 std::vector<int> Axis::ticks() const {
     std::vector<int> ticks;
@@ -83,6 +87,15 @@ std::vector<int> Axis::ticks() const {
         ticks.push_back(static_cast<int>(std::round(i * gap * ppu)));
     }
     return ticks;
+}
+
+size_t Axis::tickCount() const {
+    if (_summary == nullptr) {
+        return 0;
+    }
+    // same range ticks() iterates: [start, totalTicks()]
+    int start = _includeZeroBaseline ? 1 : 0;
+    return static_cast<size_t>(totalTicks() - start + 1);
 }
 
 double Axis::toPixelOffset(double value) const {
@@ -106,7 +119,7 @@ int Axis::tickDecimalPlaces() const {
     // ceil, not round, so half/fifth steps (like 0.5, 0.05, 0.2) get enough places;
     // the epsilon stops an exact decade (0.1) from rounding up an extra place
     int places = static_cast<int>(std::ceil(-std::log10(gap) - 1e-9));
-    return std::max(0, places);
+    return (std::max)(0, places);
 }
 
 void Axis::setLine(const QLineF& line) {
@@ -120,18 +133,4 @@ void Axis::setSummary(const SeriesSummaryPtr& summary) {
 void Axis::setIncludeZeroBaseline(bool includeZeroBaseline) {
     _includeZeroBaseline = includeZeroBaseline;
 }
-}  // namespace plg::kde
-
-namespace plg::kde {
-
-size_t Axis::tickCount() const
-{
-    if (_summary == nullptr) {
-        return 0;
-    }
-    // same range ticks() iterates: [start, totalTicks()]
-    int start = _includeZeroBaseline ? 1 : 0;
-    return static_cast<size_t>(totalTicks() - start + 1);
-}
-
 }  // namespace plg::kde

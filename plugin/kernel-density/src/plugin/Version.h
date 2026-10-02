@@ -1,8 +1,0 @@
-
-#ifndef DTP_VERSION_H
-#define DTP_VERSION_H
-
-#define DTP_KDE_PLUGIN_INTERFACE(x) x "/" DTP_KDE_PLUGIN_VERSION
-
-
-#endif  // DTP_VERSION_H

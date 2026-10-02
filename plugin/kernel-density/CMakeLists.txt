@@ -46,20 +46,22 @@ add_library(kernel_density_plugin SHARED
         src/chart/core/CurvedLinePlot.h
         src/plugin/KernelDensityPlugin.cpp
         src/plugin/KernelDensityPlugin.h
-        src/plugin/Version.h
         src/plugin/KernelDensityPlugin.json.in
 )
 
-# single source of truth for the plugin interface version: it is passed to the
-# compiler (and moc) for Version.h, and substituted into the plugin metadata json
-# that Q_PLUGIN_METADATA embeds. moc finds the generated json via the include path
-set(DTP_KDE_PLUGIN_VERSION "0.10.0")
+# interface IIDs come from plugin-api's DTP_PLUGIN_VERSION, the same value its
+# Q_DECLARE_INTERFACE IIDs use, so the plugin metadata json that Q_PLUGIN_METADATA
+# embeds can't drift from them. moc finds the generated json via the include path
+if(NOT DEFINED DTP_PLUGIN_VERSION)
+    message(FATAL_ERROR "plugin_api did not define DTP_PLUGIN_VERSION")
+endif()
 configure_file(src/plugin/KernelDensityPlugin.json.in
         ${CMAKE_CURRENT_BINARY_DIR}/KernelDensityPlugin.json @ONLY)
 target_include_directories(kernel_density_plugin PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-target_compile_definitions(kernel_density_plugin PRIVATE DTP_KDE_PLUGIN_VERSION="${DTP_KDE_PLUGIN_VERSION}")
 
-# split into numeric parts for KernelDensityPlugin::version()
+# the plugin's own release version, independent of the interface version; split
+# into numeric parts for KernelDensityPlugin::version()
+set(DTP_KDE_PLUGIN_VERSION "0.10.0")
 if(NOT DTP_KDE_PLUGIN_VERSION MATCHES "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
     message(FATAL_ERROR "DTP_KDE_PLUGIN_VERSION must be major.minor.patch, got '${DTP_KDE_PLUGIN_VERSION}'")
 endif()
@@ -146,11 +148,13 @@ if(BUILD_TESTING)
             test/chart/core/AxisTest.cpp
             test/chart/core/BarPlotTest.cpp
             test/chart/core/ChartWidgetTest.cpp
+            test/chart/core/CurvedLinePlotTest.cpp
             test/chart/core/DataSeriesTest.cpp
             test/chart/core/MathUtilTest.cpp
             test/chart/core/PlotTest.cpp
             test/chart/core/ScatterPlotTest.cpp
             test/chart/core/SeriesSummaryTest.cpp
+            test/plugin/KernelDensityPluginTest.cpp
             ${CHART_LIB_SOURCES}
     )
 

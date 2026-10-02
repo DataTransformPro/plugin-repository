@@ -25,12 +25,12 @@ void generatePlot(QWidget* parent, api::KernelDensityPluginInterface* kde) {
 
     std::uniform_int_distribution<int> distrib(1, 20);
 
-    int random_num = distrib(gen);
-    std::cout << "Random number: " << random_num << std::endl;
+    int count = distrib(gen);
+    std::cout << "Random number: " << count << std::endl;
     QVector<api::DensityPoint> data;
     kde->setTitle(QStringLiteral("Test Density"));
 
-    for (int i = 0; i < random_num; i++) {
+    for (int i = 0; i < count; i++) {
         api::DensityPoint point;
         point.x = distrib(gen);
         point.density = distrib(gen);

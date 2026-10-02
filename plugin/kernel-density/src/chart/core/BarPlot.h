@@ -7,6 +7,7 @@
 namespace plg::kde {
 
 class BarPlot : public Plot {
+    Q_OBJECT
     DataSeriesPtr _data;
     std::vector<std::string> _labels;
     Axis _yAxis;
@@ -19,8 +20,13 @@ class BarPlot : public Plot {
 
     void clear() override;
 
-    BarPlot(BarPlot&&) noexcept = delete;
-    BarPlot& operator=(BarPlot&&) noexcept = delete;
+    BarPlot(BarPlot&&) = delete;
+
+    BarPlot& operator=(BarPlot&&) = delete;
+
+    BarPlot(const BarPlot&) = delete;
+
+    BarPlot& operator=(const BarPlot&) = delete;
 
    protected:
     void paintEvent(QPaintEvent* event) override;
@@ -29,9 +35,6 @@ class BarPlot : public Plot {
     void drawBars(QPainter& painter, const QLineF& xLine) const;
 
     void drawBarPlotLabel(QPainter& painter, double barX, double barY, double barWidth, const std::string& label) const;
-
-    BarPlot(const BarPlot&) = delete;
-    BarPlot& operator=(const BarPlot&) = delete;
 };
 
 }  // namespace plg::kde

@@ -50,26 +50,24 @@ for run configurations.
 
 ## Versioning and releases
 
-`DTP_KDE_PLUGIN_VERSION` in `CMakeLists.txt` is the plugin's only version, in `major.minor.patch`
-form (configure fails otherwise). CMake uses it for:
+The plugin has two versions:
 
-- the plugin IID, through `DTP_KDE_PLUGIN_INTERFACE` in `src/plugin/Version.h`
-- the generated `KernelDensityPlugin.json` that `Q_PLUGIN_METADATA` embeds, from
-  `src/plugin/KernelDensityPlugin.json.in`
-- `KernelDensityPlugin::version()`, through the `DTP_KDE_PLUGIN_VERSION_MAJOR`/`_MINOR`/`_PATCH`
-  compile definitions
+- **Interface version**: `DTP_PLUGIN_VERSION`, defined by the `plugin-api` tag in
+  `FetchContent_Declare`. It is used for the plugin IID (`DTP_PLUGIN_INTERFACE` in
+  `Q_PLUGIN_METADATA`) and for the interface IIDs in the generated `KernelDensityPlugin.json`, from
+  `src/plugin/KernelDensityPlugin.json.in`. It always matches the `Q_DECLARE_INTERFACE` IIDs, so
+  never set it in this plugin.
+- **Plugin version**: `DTP_KDE_PLUGIN_VERSION` in `CMakeLists.txt`, in `major.minor.patch` form
+  (configure fails otherwise). It is used only for `KernelDensityPlugin::version()`, through the
+  `DTP_KDE_PLUGIN_VERSION_MAJOR`/`_MINOR`/`_PATCH` compile definitions.
 
-Don't hard-code the version in the json template, headers or `version()`.
-
-The version is also the interface version, so it must equal the version in the `Q_DECLARE_INTERFACE`
-IIDs of the `plugin-api` tag in `FetchContent_Declare`. The host matches them as strings, so
-`"0.9.0"` never matches `"0.9"`.
+Don't hard-code either version in the json template, headers or `version()`.
 
 ### Creating a release
 
 1. If moving to a new `plugin-api` release, update `GIT_TAG` in `FetchContent_Declare` in
    `CMakeLists.txt`.
-2. Set `DTP_KDE_PLUGIN_VERSION` in `CMakeLists.txt` to the new version.
+2. Set `DTP_KDE_PLUGIN_VERSION` in `CMakeLists.txt` to the new plugin version.
 3. Build and test a Release build from this directory:
 
    ```sh

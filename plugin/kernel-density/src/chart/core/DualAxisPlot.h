@@ -10,6 +10,7 @@ namespace plg::kde {
  * A dual-axis plot displays two different data series on the same graph using separate vertical (y) or horizontal (x) axes.
  */
 class DualAxisPlot : public Plot {
+    Q_OBJECT
    protected:
     DataSeriesPtr _xData;
     DataSeriesPtr _yData;
@@ -22,11 +23,11 @@ class DualAxisPlot : public Plot {
 
     DualAxisPlot(const DualAxisPlot&) = delete;
 
-    DualAxisPlot(DualAxisPlot&&) noexcept = delete;
+    DualAxisPlot(DualAxisPlot&&) = delete;
 
     DualAxisPlot& operator=(const DualAxisPlot&) = delete;
 
-    DualAxisPlot& operator=(DualAxisPlot&&) noexcept = delete;
+    DualAxisPlot& operator=(DualAxisPlot&&) = delete;
 
     // sets the series for one axis, throwing std::invalid_argument if the other
     // axis already holds a series of a different size

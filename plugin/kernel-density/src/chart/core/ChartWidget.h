@@ -1,8 +1,9 @@
 #ifndef DTP_CHARTWIDGET_H
 #define DTP_CHARTWIDGET_H
-#include <qboxlayout.h>
+#include <QBoxLayout>
 
 #include <QLabel>
+#include <QPointer>
 #include <QWidget>
 
 #include "Plot.h"
@@ -13,13 +14,14 @@ class ChartWidget : public QWidget {
     Q_OBJECT
     QVBoxLayout* _mainLayout;
     QHBoxLayout* _titlePanel;
-    Plot* _plot = nullptr;
+    QPointer<Plot> _plot;  // null if the plot is deleted by anything other than this widget
     QLabel* _titleLabel = nullptr;
 
    public:
     explicit ChartWidget(const QString& title, QWidget* parent = nullptr);
     ~ChartWidget() override = default;
 
+    // takes ownership of plot, replacing (and deleting) any current plot
     void addPlot(Plot* plot);
 
     void setTitle(const QString& title);
@@ -28,13 +30,15 @@ class ChartWidget : public QWidget {
         return _plot;
     }
 
-    void clearPlot() const;
+    void clearPlot();
 
-   public:
     ChartWidget(const ChartWidget&) = delete;
-    ChartWidget(ChartWidget&&) noexcept = delete;
+
+    ChartWidget(ChartWidget&&) = delete;
+
     ChartWidget& operator=(const ChartWidget&) = delete;
-    ChartWidget& operator=(ChartWidget&&) noexcept = delete;
+
+    ChartWidget& operator=(ChartWidget&&) = delete;
 };
 
 }  // namespace plg::kde

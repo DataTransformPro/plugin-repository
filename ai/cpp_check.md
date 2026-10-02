@@ -20,6 +20,7 @@ Source Code Custom Rules:
 - If identical or similar if/else blocks differ only in widget and value - this is OK - I do not want to use a lambda.
 - get and set prefixes are not required on getters and setters.
 - Never let exceptions cross the plugin boundary: every method implementing a plugin interface (`PluginInterface`, `WidgetPluginInterface`, `KernelDensityPluginInterface`, etc.) must catch any exception thrown by the code it calls (including `std::bad_alloc` from `std::make_shared`/containers) and handle it inside the plugin. Flag any interface method where an exception can escape to the host as [CRITICAL], since the host and plugin are separate binaries and an escaping exception can terminate the host.
+- `noexcept` on a deleted function (e.g. `Foo(Foo&&) noexcept = delete;`) is meaningless, since a deleted function can never be called, so it only adds noise. Flag each class that has it as [STYLE/ENHANCEMENT], with the fix `Foo(Foo&&) = delete;`. Never award it as "thoughtful noexcept usage". `noexcept` on a *defaulted* or user-defined move (`Foo(Foo&&) noexcept = default;`) is meaningful and must not be flagged.
 
 ## Execution
 
@@ -97,7 +98,7 @@ Every codebase starts at a baseline of 0 points. As you work through the Assessm
 
 | Recognition | Points | Notes |
 |---|---|---|
-| Exceptional pattern | +10 | A dimension handled in an exemplary, idiomatic, non-trivial way (e.g., correct custom RAII wrapper, well-designed generic interface, thoughtful noexcept/move-semantics usage). |
+| Exceptional pattern | +10 | A dimension handled in an exemplary, idiomatic, non-trivial way (e.g., correct custom RAII wrapper, well-designed generic interface, thoughtful noexcept/move-semantics usage; `noexcept` on a deleted function never qualifies). |
 | Solid baseline compliance | +5 | A dimension shows no issues and follows expected modern practice without being exceptional. Award once per dimension per file/module, not per line. |
 
 Never award both "solid baseline" and "exceptional" for the same finding — pick the higher one.

@@ -6,6 +6,7 @@
 namespace plg::kde {
 
 class CurvedLinePlot : public DualAxisPlot {
+    Q_OBJECT
    public:
     explicit CurvedLinePlot(QWidget* parent = nullptr);
 
@@ -17,11 +18,11 @@ class CurvedLinePlot : public DualAxisPlot {
 
     CurvedLinePlot(const CurvedLinePlot&) = delete;
 
-    CurvedLinePlot(CurvedLinePlot&&) noexcept = delete;
+    CurvedLinePlot(CurvedLinePlot&&) = delete;
 
     CurvedLinePlot& operator=(const CurvedLinePlot&) = delete;
 
-    CurvedLinePlot& operator=(CurvedLinePlot&&) noexcept = delete;
+    CurvedLinePlot& operator=(CurvedLinePlot&&) = delete;
 
    protected:
     void paintEvent(QPaintEvent* event) override;

@@ -2,7 +2,7 @@
 
 #include <QPaintEvent>
 #include <QPainter>
-#include <iostream>
+#include <cmath>
 
 #include "MathUtil.h"
 
@@ -35,6 +35,23 @@ void Plot::setAxisPen(const QColor& penColor) {
     _axisColor = penColor;
 }
 
+QLineF Plot::layoutYAxis(QPainter& painter, Axis& yAxis, const SeriesSummaryPtr& ySummary) const {
+    const int plotHeight = rect().height();
+    const int digits = axisDigits(ySummary->min, ySummary->max);
+
+    // Y axis on left - is actually values
+    const int left = _plotMargin.left() + digits * Y_AXIS_MARGIN_PER_DIGIT;
+
+    painter.setPen(QPen(_axisColor));
+    QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
+    yAxis.setLine(yAxisLine);
+    yAxis.setSummary(ySummary);
+    painter.drawLine(yAxisLine);
+    const std::vector<int> yTicks = yAxis.ticks();
+    drawVerticalTicks(painter, yAxis.tickValues(), yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
+    return yAxisLine;
+}
+
 void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
                              const std::vector<int>& ticks) const {
     painter.setPen(_axisColor);
@@ -43,8 +60,8 @@ void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickV
 
     for (size_t i = 0; i < ticks.size(); ++i) {
         int tick = ticks[i];
-        painter.drawLine(x, startY - tick, x - TICK_SIZE, startY - tick);
-        painter.drawText(x - Y_LABEL_GAP - (digits * Y_LABEL_DIGIT_WIDTH), startY - tick + Y_LABEL_BASELINE_OFFSET, QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawLine(QLineF(x, startY - tick, x - TICK_SIZE, startY - tick));
+        painter.drawText(QPointF(x - Y_LABEL_GAP - (digits * Y_LABEL_DIGIT_WIDTH), startY - tick + Y_LABEL_BASELINE_OFFSET), QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 
@@ -57,8 +74,8 @@ void Plot::drawHorizontalTicks(QPainter& painter, const std::vector<double>& tic
     for (size_t i = 0; i < ticks.size(); ++i) {
         int tick = ticks[i];
         double x = startX + tick;
-        painter.drawLine(x, y, x, y + TICK_SIZE);
-        painter.drawText(x - (digits * X_LABEL_DIGIT_HALF_WIDTH), y + TICK_SIZE + LABEL_GAP, QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawLine(QLineF(x, y, x, y + TICK_SIZE));
+        painter.drawText(QPointF(x - (digits * X_LABEL_DIGIT_HALF_WIDTH), y + TICK_SIZE + LABEL_GAP), QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 
@@ -71,7 +88,7 @@ int Plot::axisDigits(double n) {
 }
 
 int Plot::axisDigits(double min, double max) {
-    const int digits = axisDigits(std::max(std::abs(min), std::abs(max)));
+    const int digits = axisDigits((std::max)(std::abs(min), std::abs(max)));
     return min < 0.0 ? digits + 1 : digits;
 }
 }  // namespace plg::kde

@@ -14,11 +14,15 @@ BarPlot::BarPlot(QWidget* parent) : Plot(parent) {
 }
 
 void BarPlot::addDataSeries(const std::vector<std::string>& labels, const DataSeriesPtr& series) {
+    if (series == nullptr) {
+        throw std::invalid_argument("BarPlot: data series cannot be null");
+    }
     if (labels.size() != series->size()) {
         throw std::invalid_argument("BarPlot: labels and data series must be the same size");
     }
     _labels = labels;
     _data = series;
+    update();
 }
 
 void BarPlot::clear() {
@@ -39,24 +43,9 @@ void BarPlot::paintEvent(QPaintEvent* event) {
         int plotWidth = rect().width();
         int plotHeight = rect().height();
 
-        // establish size of values to label on y axis - this determines position of y
-        // axis
-        SeriesSummaryPtr ySummary = _data->summary();
-
-        int digits = axisDigits(ySummary->min, ySummary->max);
-
-        // Y axis on left - is actually values
-        int left = _plotMargin.left() + digits * Y_AXIS_MARGIN_PER_DIGIT;
-        painter.setPen(QPen(_axisColor));
-        QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
-
-        _yAxis.setLine(yAxisLine);
-        _yAxis.setSummary(ySummary);
-        painter.drawLine(yAxisLine);
-        std::vector<int> yTicks = _yAxis.ticks();
-        std::vector<double> yTickValues = _yAxis.tickValues();
-
-        drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
+        // the size of the values labelled on the y axis determines its position
+        const QLineF yAxisLine = layoutYAxis(painter, _yAxis, _data->summary());
+        const double left = yAxisLine.x1();
 
         // X axis on bottom - labels
         int bottomY = plotHeight - _plotMargin.bottom();
@@ -73,21 +62,22 @@ void BarPlot::paintEvent(QPaintEvent* event) {
 }
 
 void BarPlot::drawBars(QPainter& painter, const QLineF& xLine) const {
-    int bars = static_cast<int>(_data->size());
+    // the series is shared and may have grown since addDataSeries() checked it against the labels
+    int bars = static_cast<int>((std::min)(_data->size(), _labels.size()));
     if (bars == 0) {
         return;
     }
 
     double margin = BAR_PLOT_LEFT_MARGIN;
     double barStart = (xLine.length() - margin) / bars;
-    double barWidth = std::max(BAR_MIN_WIDTH, barStart - BAR_GAP);
+    double barWidth = (std::max)(BAR_MIN_WIDTH, barStart - BAR_GAP);
     painter.setBrush(_brushColor);
 
     for (int i = 0; i < bars; ++i) {
         double barHeight = _yAxis.toPixelOffset(_data->valueAt(i));
         double x = xLine.x1() + margin + (i * barStart);
         double y = xLine.y1() - barHeight;
-        painter.drawRect(x, y, barWidth, barHeight);
+        painter.drawRect(QRectF(x, y, barWidth, barHeight));
         drawBarPlotLabel(painter, x, xLine.y1(), barWidth, _labels[i]);
     }
 }
@@ -96,6 +86,6 @@ void BarPlot::drawBarPlotLabel(QPainter& painter, double barX, double barY, doub
     QString text = QString::fromStdString(label);
     double textWidth = painter.fontMetrics().horizontalAdvance(text);
     double middleBar = barX + (barWidth / 2) - (textWidth / 2);
-    painter.drawText(middleBar, barY + BAR_PLOT_X_LABEL_GAP, text);
+    painter.drawText(QPointF(middleBar, barY + BAR_PLOT_X_LABEL_GAP), text);
 }
 }  // namespace plg::kde

@@ -27,7 +27,7 @@ class DataSeriesBase {
     virtual double valueAt(size_t index) const = 0;
 };
 
-typedef std::shared_ptr<DataSeriesBase> DataSeriesPtr;
+using DataSeriesPtr = std::shared_ptr<DataSeriesBase>;
 
 /**
  * Series of values displayed in chart on a single axis
@@ -44,7 +44,7 @@ class DataSeries : public DataSeriesBase {
 
     DataSeries() = default;
 
-    explicit DataSeries(const std::vector<T> values) : _values(std::move(values)) {
+    explicit DataSeries(std::vector<T> values) : _values(std::move(values)) {
     }
 
     ~DataSeries() override = default;
@@ -85,12 +85,12 @@ class DataSeries : public DataSeriesBase {
 
     SeriesSummaryPtr summary() const override {
         SeriesSummaryPtr summary = std::make_shared<SeriesSummary>();
-        summary->min = std::numeric_limits<double>::max();
+        summary->min = (std::numeric_limits<double>::max)();
         summary->max = std::numeric_limits<double>::lowest();
         summary->n = _values.size();
         for (const auto& value : _values) {
-            summary->min = std::min(summary->min, static_cast<double>(value));
-            summary->max = std::max(summary->max, static_cast<double>(value));
+            summary->min = (std::min)(summary->min, static_cast<double>(value));
+            summary->max = (std::max)(summary->max, static_cast<double>(value));
         }
         return summary;
     }
@@ -117,8 +117,8 @@ class DataSeries : public DataSeriesBase {
     DataSeries& operator=(DataSeries&&) noexcept = default;
 };
 
-typedef std::shared_ptr<DataSeries<double>> DataSeriesDoublePtr;
-typedef std::shared_ptr<DataSeries<int>> DataSeriesIntPtr;
+using DataSeriesDoublePtr = std::shared_ptr<DataSeries<double>>;
+using DataSeriesIntPtr = std::shared_ptr<DataSeries<int>>;
 }  // namespace plg::kde
 
 #endif  // DTP_DATASERIES_H

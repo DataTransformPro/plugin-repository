@@ -5,6 +5,7 @@
 namespace plg::kde {
 
 class ScatterPlot : public DualAxisPlot {
+    Q_OBJECT
    public:
     explicit ScatterPlot(QWidget* parent = nullptr);
     ~ScatterPlot() override = default;
@@ -14,9 +15,9 @@ class ScatterPlot : public DualAxisPlot {
 
    private:
     ScatterPlot(const ScatterPlot&) = delete;
-    ScatterPlot(ScatterPlot&&) noexcept = delete;
+    ScatterPlot(ScatterPlot&&) = delete;
     ScatterPlot& operator=(const ScatterPlot&) = delete;
-    ScatterPlot& operator=(ScatterPlot&&) noexcept = delete;
+    ScatterPlot& operator=(ScatterPlot&&) = delete;
 };
 
 }  // namespace plg::kde

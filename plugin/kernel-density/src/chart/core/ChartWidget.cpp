@@ -1,13 +1,11 @@
 #include "ChartWidget.h"
 
-#include <QPaintEvent>
-#include <QPainter>
 #include <QVBoxLayout>
-#include <iostream>
+#include <stdexcept>
 
 namespace plg::kde {
 
-const static int STRETCH = 1;
+static constexpr int STRETCH = 1;
 
 ChartWidget::ChartWidget(const QString& title, QWidget* parent) : QWidget(parent) {
     _mainLayout = new QVBoxLayout(this);
@@ -26,15 +24,27 @@ void ChartWidget::setTitle(const QString& title) {
 }
 
 void ChartWidget::addPlot(Plot* plot) {
+    if (plot == nullptr) {
+        throw std::invalid_argument("ChartWidget: plot cannot be null");
+    }
+    if (plot == _plot) {
+        return;
+    }
+    plot->setParent(this);
+    if (_plot) {
+        // swap into the current plot's slot so its layout and stretch are kept
+        delete _mainLayout->replaceWidget(_plot, plot);
+        delete _plot;
+    } else {
+        auto* plotLayout = new QHBoxLayout();
+        plotLayout->setContentsMargins(5, 0, 5, 0);
+        plotLayout->addWidget(plot, STRETCH);
+        _mainLayout->addLayout(plotLayout, STRETCH);
+    }
     _plot = plot;
-    _plot->setParent(this);
-    auto* plotLayout = new QHBoxLayout();
-    plotLayout->setContentsMargins(5, 0, 5, 0);
-    plotLayout->addWidget(_plot, STRETCH);
-    _mainLayout->addLayout(plotLayout, STRETCH);
 }
 
-void ChartWidget::clearPlot() const {
+void ChartWidget::clearPlot() {
     _titleLabel->clear();
     if (_plot) {
         _plot->clear();

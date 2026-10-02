@@ -1,6 +1,6 @@
 #ifndef DTP_AXIS_H
 #define DTP_AXIS_H
-#include <qline.h>
+#include <QLineF>
 
 #include "DataSeries.h"
 
@@ -8,11 +8,7 @@ namespace plg::kde {
 
 enum class AxisType { X, Y };
 
-/*
- * Manage all
- *
- * axis calculations
- **/
+// Maps a series summary onto an axis line: baseline, tick spacing, tick positions and labels
 class Axis {
     QLineF _line;
     SeriesSummaryPtr _summary = nullptr;  // shared with the DataSeries summary

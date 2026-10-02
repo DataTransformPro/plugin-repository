@@ -1,6 +1,7 @@
 #include "KernelDensityPlugin.h"
 
 #include <QLoggingCategory>
+#include <algorithm>
 #include <memory>
 
 #include "../chart/core/CurvedLinePlot.h"
@@ -51,13 +52,19 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
             return;
         }
         if (auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot())) {
+            // the curve joins points in index order, so it needs them in ascending x;
+            // hosts may send them in any order
+            QVector<api::DensityPoint> sorted = data;
+            std::stable_sort(sorted.begin(), sorted.end(),
+                             [](const api::DensityPoint& a, const api::DensityPoint& b) { return a.x < b.x; });
+
             const DataSeriesDoublePtr seriesX = std::make_shared<DataSeries<double>>();
             const DataSeriesDoublePtr seriesY = std::make_shared<DataSeries<double>>();
 
-            seriesX->reserve(data.size());
-            seriesY->reserve(data.size());
+            seriesX->reserve(sorted.size());
+            seriesY->reserve(sorted.size());
 
-            for (const auto& point : data) {
+            for (const auto& point : sorted) {
                 seriesX->add(point.x);
                 seriesY->add(point.density);
             }
@@ -79,10 +86,10 @@ void KernelDensityPlugin::setPen(const QColor& penColor) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setPen: chart widget has been deleted";
             return;
         }
-        if (auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot())) {
+        if (auto* plot = _chart->getPlot()) {
             plot->setPen(penColor);
         } else {
-            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setPen: plot is not a CurvedLinePlot";
+            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setPen: chart has no plot";
         }
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::setPen: exception:" << e.what();
@@ -91,16 +98,16 @@ void KernelDensityPlugin::setPen(const QColor& penColor) {
     }
 }
 
-void KernelDensityPlugin::setBrush(const QColor& penColor) {
+void KernelDensityPlugin::setBrush(const QColor& brushColor) {
     try {
         if (!_chart) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setBrush: chart widget has been deleted";
             return;
         }
-        if (auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot())) {
-            plot->setBrush(penColor);
+        if (auto* plot = _chart->getPlot()) {
+            plot->setBrush(brushColor);
         } else {
-            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setBrush: plot is not a CurvedLinePlot";
+            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setBrush: chart has no plot";
         }
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::setBrush: exception:" << e.what();
@@ -115,10 +122,10 @@ void KernelDensityPlugin::setAxisPen(const QColor& penColor) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setAxisPen: chart widget has been deleted";
             return;
         }
-        if (auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot())) {
+        if (auto* plot = _chart->getPlot()) {
             plot->setAxisPen(penColor);
         } else {
-            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setAxisPen: plot is not a CurvedLinePlot";
+            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setAxisPen: chart has no plot";
         }
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::setAxisPen: exception:" << e.what();
@@ -128,7 +135,24 @@ void KernelDensityPlugin::setAxisPen(const QColor& penColor) {
 }
 
 QWidget* KernelDensityPlugin::createWidget() {
-    return _chart;
+    try {
+        // the host owns and may delete a previously returned widget; rebuild it if so
+        if (!_chart) {
+            auto chart = std::make_unique<ChartWidget>(QString());
+            chart->addPlot(new CurvedLinePlot());
+            // release method gives up ownership so the widget isn't deleted at the end of the if block
+            _chart = chart.release();
+        } else if (_chart->parent()) {
+            qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: chart widget is already parented; "
+                                        "returning the same instance will reparent it";
+        }
+        return _chart;
+    } catch (const std::exception& e) {
+        qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: exception:" << e.what();
+    } catch (...) {
+        qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: unknown exception";
+    }
+    return nullptr;
 }
 
 api::PluginVersion KernelDensityPlugin::version() const {
@@ -137,8 +161,6 @@ api::PluginVersion KernelDensityPlugin::version() const {
 
 /**
  * Open Source Plugins always return true, as there is no license to activate.
- * @param pastedLicenseText
- * @return
  */
 bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) {
     return true;
@@ -152,7 +174,6 @@ QDate KernelDensityPlugin::licenseExpiryDate() const {
     return QDate::currentDate().addYears(100);
 }
 
-// desired format below
 QString KernelDensityPlugin::pluginName() const {
     return QStringLiteral("Kernel Density Plot Plugin");
 }

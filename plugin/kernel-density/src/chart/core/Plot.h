@@ -5,6 +5,9 @@
 
 #include <QLoggingCategory>
 #include <QPainter>
+#include <vector>
+
+#include "Axis.h"
 
 namespace plg::kde {
 
@@ -45,6 +48,9 @@ class Plot : public QWidget {
     static int axisDigits(double n);
     // label width in characters for a range: digits of the larger magnitude, plus one for a minus sign
     static int axisDigits(double min, double max);
+    // lays out, draws and ticks the y axis on the left of the plot for the given summary;
+    // returns the axis line, whose x position depends on the width of the tick labels
+    QLineF layoutYAxis(QPainter& painter, Axis& yAxis, const SeriesSummaryPtr& ySummary) const;
     void drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
                            const std::vector<int>& ticks) const;
 
