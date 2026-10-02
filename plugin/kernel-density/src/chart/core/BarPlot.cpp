@@ -48,7 +48,7 @@ void BarPlot::paintEvent(QPaintEvent* event) {
     int left = _plotMargin.left() + digits * 5;
     QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
 
-    _yAxis.setLine(&yAxisLine);
+    _yAxis.setLine(yAxisLine);
     _yAxis.setSummary(ySummary);
     painter.drawLine(yAxisLine);
     std::vector<int> yTicks = _yAxis.ticks();

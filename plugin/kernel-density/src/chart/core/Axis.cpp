@@ -20,12 +20,11 @@ static constexpr int MIN_NICE_TICKS = 3;
 Axis::Axis() {
 }
 
-Axis::Axis(QLineF* line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {
+Axis::Axis(const QLineF& line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {
 }
 
 Axis::Axis(Axis&& other) noexcept
     : _line(other._line), _summary(std::move(other._summary)), _includeZeroBaseline(other._includeZeroBaseline) {
-    other._line = nullptr;
 }
 
 Axis& Axis::operator=(Axis&& other) noexcept {
@@ -33,7 +32,6 @@ Axis& Axis::operator=(Axis&& other) noexcept {
         _line = other._line;
         _summary = std::move(other._summary);
         _includeZeroBaseline = other._includeZeroBaseline;
-        other._line = nullptr;
     }
     return *this;
 }
@@ -80,7 +78,7 @@ double Axis::pixelsPerUnit() const {
     // to totalTicks()*tickGap() - truncating here first would amplify the
     // rounding error by that same factor once tick pixel offsets are computed.
     double topTickValue = totalTicks() * tickGap();
-    return (_line->length() - TOP_GAP) / topTickValue;
+    return (_line.length() - TOP_GAP) / topTickValue;
 }
 
 /**
@@ -121,11 +119,13 @@ std::vector<double> Axis::tickValues() const {
 
 int Axis::tickDecimalPlaces() const {
     double gap = tickGap();
-    int places = static_cast<int>(std::round(-std::log10(gap)));
+    // ceil, not round, so half/fifth steps (like 0.5, 0.05, 0.2) get enough places;
+    // the epsilon stops an exact decade (0.1) from rounding up an extra place
+    int places = static_cast<int>(std::ceil(-std::log10(gap) - 1e-9));
     return std::max(0, places);
 }
 
-void Axis::setLine(QLineF* line) {
+void Axis::setLine(const QLineF& line) {
     _line = line;
 }
 

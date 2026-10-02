@@ -111,7 +111,7 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     // Y axis on left
     QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
 
-    _yAxis.setLine(&yAxisLine);
+    _yAxis.setLine(yAxisLine);
     _yAxis.setSummary(ySummary);
     painter.drawLine(yAxisLine);
     std::vector<int> yTicks = _yAxis.ticks();
@@ -123,8 +123,8 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     int bottomY = plotHeight - _plotMargin.bottom();
     QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
     painter.drawLine(xAxisLine);
-    SeriesSummaryPtr xSummary = _xData->summary();
-    _xAxis.setLine(&xAxisLine);
+    const SeriesSummaryPtr xSummary = _xData->summary();
+    _xAxis.setLine(xAxisLine);
     _xAxis.setSummary(xSummary);
     digits = axisDigits(xSummary->max);
     std::vector<int> xTicks = _xAxis.ticks();

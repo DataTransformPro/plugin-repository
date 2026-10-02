@@ -17,7 +17,7 @@ class DataSeriesBase {
     virtual ~DataSeriesBase() = default;
     virtual size_t size() const = 0;
 
-    virtual SeriesSummaryPtr summary() = 0;
+    virtual SeriesSummaryPtr summary() const = 0;
 
     virtual void clear() = 0;
 
@@ -37,8 +37,8 @@ class DataSeries : public DataSeriesBase {
     std::vector<T> _values;
 
    public:
-    using iterator = typename std::vector<T>::iterator;
-    using const_iterator = typename std::vector<T>::const_iterator;
+    using iterator = std::vector<T>::iterator;
+    using const_iterator = std::vector<T>::const_iterator;
 
     DataSeries() = default;
 
@@ -77,7 +77,7 @@ class DataSeries : public DataSeriesBase {
         return static_cast<double>(_values[index]);
     }
 
-    SeriesSummaryPtr summary() override {
+    SeriesSummaryPtr summary() const override {
         SeriesSummaryPtr summary = std::make_shared<SeriesSummary>();
         summary->min = std::numeric_limits<double>::max();
         summary->max = std::numeric_limits<double>::lowest();

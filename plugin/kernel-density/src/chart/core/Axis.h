@@ -14,14 +14,14 @@ enum class AxisType { X, Y };
  * axis calculations
  **/
 class Axis {
-    QLineF* _line = nullptr;              // do not own
+    QLineF _line;
     SeriesSummaryPtr _summary = nullptr;  // do not own
     size_t _ticks = -1;
     bool _includeZeroBaseline = true;
 
    public:
     Axis();
-    Axis(QLineF* line, const SeriesSummaryPtr& summary);
+    Axis(const QLineF& line, const SeriesSummaryPtr& summary);
     ~Axis() = default;
 
     // scaled correctly for axis length - includes a tick at pixel 0 for the
@@ -48,7 +48,7 @@ class Axis {
         return _ticks;
     }
 
-    void setLine(QLineF* line);
+    void setLine(const QLineF& line);
     void setSummary(const SeriesSummaryPtr& summary);
 
     // when true (the default), the axis baseline is 0 unless the series dips
