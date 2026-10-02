@@ -44,6 +44,7 @@ add_library(kernel_density_plugin SHARED
         src/chart/core/CurvedLinePlot.h
         src/plugin/KernelDensityPlugin.cpp
         src/plugin/KernelDensityPlugin.h
+        src/plugin/Version.h
 )
 
 target_link_libraries(kernel_density_plugin
