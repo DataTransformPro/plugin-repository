@@ -12,7 +12,7 @@ class BarPlot : public Plot {
     Axis _yAxis;
 
    public:
-    BarPlot(QWidget* parent = nullptr);
+    explicit BarPlot(QWidget* parent = nullptr);
     ~BarPlot() override = default;
 
     void addDataSeries(const std::vector<std::string>& labels, const DataSeriesPtr& series);

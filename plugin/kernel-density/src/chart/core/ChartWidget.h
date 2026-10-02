@@ -17,21 +17,18 @@ class ChartWidget : public QWidget {
     QLabel* _titleLabel = nullptr;
 
    public:
-    explicit ChartWidget(const std::string& title, QWidget* parent = nullptr);
+    explicit ChartWidget(const QString& title, QWidget* parent = nullptr);
     ~ChartWidget() override = default;
 
     void addPlot(Plot* plot);
 
-    void setTitle(const std::string& title) const;
+    void setTitle(const QString& title);
 
     Plot* getPlot() const {
         return _plot;
     }
 
     void clearPlot() const;
-
-   protected:
-    void showEvent(QShowEvent* event) override;
 
    public:
     ChartWidget(const ChartWidget&) = delete;

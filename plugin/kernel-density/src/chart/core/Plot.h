@@ -1,19 +1,20 @@
-#ifndef DTP_PLOTWIDGET_H
-#define DTP_PLOTWIDGET_H
+#ifndef DTP_PLOT_H
+#define DTP_PLOT_H
 #include <QPaintEvent>
 #include <QWidget>
 
+#include <QLoggingCategory>
 #include <QPainter>
 
 namespace plg::kde {
+
+Q_DECLARE_LOGGING_CATEGORY(LC_KDE_CHART)
 
 /**
  * Actual plot of chart. Includes Any Axes
  */
 class Plot : public QWidget {
     Q_OBJECT
-    int _yAxisWidth = 30;
-    int _xAxisHeight = 30;
 
    protected:
     QColor _penColor = QColor(100, 100, 200);
@@ -27,23 +28,23 @@ class Plot : public QWidget {
     // reset any plotted data so the widget renders empty, without destroying it
     virtual void clear() = 0;
 
-    virtual void setPen(const QColor& penColor);
+    void setPen(const QColor& penColor);
 
-    virtual void setBrush(const QColor& penColor);
+    void setBrush(const QColor& brushColor);
 
-    virtual void setAxisPen(const QColor& penColor);
+    void setAxisPen(const QColor& penColor);
 
     Plot(const Plot&) = delete;
 
-    Plot(const Plot&&) = delete;
-
     Plot& operator=(const Plot&) = delete;
-
-    Plot& operator=(const Plot&&) = delete;
 
    protected:
     QMargins _plotMargin = {30, 5, 5, 30};  // LTRB
+    // extra left margin per y-axis label digit
+    static constexpr int Y_AXIS_MARGIN_PER_DIGIT = 5;
     static int axisDigits(double n);
+    // label width in characters for a range: digits of the larger magnitude, plus one for a minus sign
+    static int axisDigits(double min, double max);
     void drawVerticalTicks(QPainter& painter, const std::vector<double>& tickValues, int decimalPlaces, int digits, const QLineF& line,
                            const std::vector<int>& ticks) const;
 
@@ -53,4 +54,4 @@ class Plot : public QWidget {
 
 }  // namespace plg::kde
 
-#endif  // DTP_PLOTWIDGET_H
+#endif  // DTP_PLOT_H

@@ -11,9 +11,9 @@ using namespace plg::kde;
 
 TEST_CASE("basic double", "[DataSeries]") {
     DataSeries<double> series;
-    std::vector data = {1.0, 2.0, 3.0, 4.0};
+    const std::vector data = {1.0, 2.0, 3.0, 4.0};
     series.setData(data);
-    QCOMPARE(series.size(), 4);
+    REQUIRE(series.size() == 4);
     REQUIRE(series[1] == Catch::Approx(2.0));
 }
 
@@ -106,7 +106,7 @@ TEST_CASE("summary computes min, max and count for integers", "[DataSeries]") {
 
     REQUIRE(summary->min == Catch::Approx(1));
     REQUIRE(summary->max == Catch::Approx(9));
-    REQUIRE(summary->n == Catch::Approx(4));
+    REQUIRE(summary->n == 4);
 }
 
 TEST_CASE("summary computes min, max and count for doubles", "[DataSeries]") {
@@ -116,7 +116,7 @@ TEST_CASE("summary computes min, max and count for doubles", "[DataSeries]") {
 
     REQUIRE(summary->min == Catch::Approx(0.05));
     REQUIRE(summary->max == Catch::Approx(10.2));
-    REQUIRE(summary->n == Catch::Approx(3));
+    REQUIRE(summary->n == 3);
 }
 
 TEST_CASE("summary of a single-value series reports that value as both min and max", "[DataSeries]") {
@@ -126,7 +126,7 @@ TEST_CASE("summary of a single-value series reports that value as both min and m
 
     REQUIRE(summary->min == Catch::Approx(42));
     REQUIRE(summary->max == Catch::Approx(42));
-    REQUIRE(summary->n == Catch::Approx(1));
+    REQUIRE(summary->n == 1);
 }
 
 TEST_CASE("DataSeriesBase pointer exposes size, valueAt and summary polymorphically", "[DataSeries]") {

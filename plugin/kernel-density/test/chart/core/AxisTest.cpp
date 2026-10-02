@@ -1,4 +1,4 @@
-#include <QtTest/qtestcase.h>
+#include <QStringList>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -37,7 +37,7 @@ TEST_CASE("axis - small doubles", "[Axis]") {
 
     std::vector<int> ticks = ax.ticks();
     REQUIRE(ticks.size() == ax.tickCount());
-    REQUIRE(ax.pixelsPerUnit() == 1237.5);
+    REQUIRE(ax.pixelsPerUnit() == Catch::Approx(1237.5));
     REQUIRE(ticks[0] == 124);
     REQUIRE(ticks[ticks.size() - 1] == lineEnd - 10);
     REQUIRE(ticks[ticks.size() - 1] < lineEnd);  // last tick close to end of line
@@ -161,10 +161,10 @@ TEST_CASE("axis - tickDecimalPlaces counts both decimals of a 0.05 half-step", "
     REQUIRE(ax.tickDecimalPlaces() == 2);
 }
 
-TEST_CASE("axis - default constructed axis reports no ticks until ticks() is called", "[Axis]") {
+TEST_CASE("axis - default constructed axis reports no ticks", "[Axis]") {
     Axis ax;
 
-    REQUIRE(ax.tickCount() == -1);
+    REQUIRE(ax.tickCount() == 0);
 }
 
 TEST_CASE("axis - setLine and setSummary reconfigure an existing axis", "[Axis]") {

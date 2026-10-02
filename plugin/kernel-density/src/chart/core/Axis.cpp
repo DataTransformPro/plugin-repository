@@ -18,23 +18,7 @@ static constexpr double TOP_GAP = 10.0;
 // so that clamp is only ever a last resort rather than the normal path
 static constexpr int MIN_NICE_TICKS = 3;
 
-Axis::Axis() {
-}
-
 Axis::Axis(const QLineF& line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {
-}
-
-Axis::Axis(Axis&& other) noexcept
-    : _line(other._line), _summary(std::move(other._summary)), _includeZeroBaseline(other._includeZeroBaseline) {
-}
-
-Axis& Axis::operator=(Axis&& other) noexcept {
-    if (this != &other) {
-        _line = other._line;
-        _summary = std::move(other._summary);
-        _includeZeroBaseline = other._includeZeroBaseline;
-    }
-    return *this;
 }
 
 double Axis::baseline() const {
@@ -83,10 +67,10 @@ double Axis::pixelsPerUnit() const {
 }
 
 /**
- * make last tick slightly before end of the line
+ * make last tick slightly before end of the axis line
  * @return
  */
-std::vector<int> Axis::ticks() {
+std::vector<int> Axis::ticks() const {
     std::vector<int> ticks;
     double gap = tickGap();
     int total = totalTicks();
@@ -98,7 +82,6 @@ std::vector<int> Axis::ticks() {
     for (int i = start; i <= total; ++i) {
         ticks.push_back(static_cast<int>(std::round(i * gap * ppu)));
     }
-    _ticks = ticks.size();
     return ticks;
 }
 
@@ -137,4 +120,18 @@ void Axis::setSummary(const SeriesSummaryPtr& summary) {
 void Axis::setIncludeZeroBaseline(bool includeZeroBaseline) {
     _includeZeroBaseline = includeZeroBaseline;
 }
+}  // namespace plg::kde
+
+namespace plg::kde {
+
+size_t Axis::tickCount() const
+{
+    if (_summary == nullptr) {
+        return 0;
+    }
+    // same range ticks() iterates: [start, totalTicks()]
+    int start = _includeZeroBaseline ? 1 : 0;
+    return static_cast<size_t>(totalTicks() - start + 1);
+}
+
 }  // namespace plg::kde

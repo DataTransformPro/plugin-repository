@@ -1,24 +1,13 @@
 #ifndef DTP_SCATTERPLOT_H
 #define DTP_SCATTERPLOT_H
-#include "Axis.h"
-#include "DataSeries.h"
-#include "Plot.h"
+#include "DualAxisPlot.h"
 
 namespace plg::kde {
 
-class ScatterPlot : public Plot {
-    DataSeriesPtr _xData;
-    DataSeriesPtr _yData;
-    Axis _xAxis;
-    Axis _yAxis;
-
+class ScatterPlot : public DualAxisPlot {
    public:
-    ScatterPlot(QWidget* parent = nullptr);
+    explicit ScatterPlot(QWidget* parent = nullptr);
     ~ScatterPlot() override = default;
-
-    void addDataSeries(AxisType axis, const DataSeriesPtr& series);
-
-    void clear() override;
 
    protected:
     void paintEvent(QPaintEvent* event) override;

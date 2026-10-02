@@ -28,40 +28,47 @@ void BarPlot::clear() {
 }
 
 void BarPlot::paintEvent(QPaintEvent* event) {
-    if (!_data || _data->size() == 0) {
-        QWidget::paintEvent(event);
-        return;
+    try {
+        if (!_data || _data->size() == 0) {
+            QWidget::paintEvent(event);
+            return;
+        }
+
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        int plotWidth = rect().width();
+        int plotHeight = rect().height();
+
+        // establish size of values to label on y axis - this determines position of y
+        // axis
+        SeriesSummaryPtr ySummary = _data->summary();
+
+        int digits = axisDigits(ySummary->min, ySummary->max);
+
+        // Y axis on left - is actually values
+        int left = _plotMargin.left() + digits * Y_AXIS_MARGIN_PER_DIGIT;
+        painter.setPen(QPen(_axisColor));
+        QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
+
+        _yAxis.setLine(yAxisLine);
+        _yAxis.setSummary(ySummary);
+        painter.drawLine(yAxisLine);
+        std::vector<int> yTicks = _yAxis.ticks();
+        std::vector<double> yTickValues = _yAxis.tickValues();
+
+        drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
+
+        // X axis on bottom - labels
+        int bottomY = plotHeight - _plotMargin.bottom();
+        QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
+        painter.drawLine(xAxisLine);
+        drawBars(painter, xAxisLine);
+
+    } catch (const std::exception& e) {
+        qCCritical(LC_KDE_CHART) << "BarPlot::paintEvent: exception:" << e.what();
+    } catch (...) {
+        qCCritical(LC_KDE_CHART) << "BarPlot::paintEvent: unknown exception";
     }
-
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    int plotWidth = rect().width();
-    int plotHeight = rect().height();
-
-    // establish size of values to label on y axis - this determines position of y
-    // axis
-    SeriesSummaryPtr ySummary = _data->summary();
-
-    int digits = axisDigits(ySummary->max);
-
-    // Y axis on left - is actually values
-    int left = _plotMargin.left() + digits * 5;
-    QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
-
-    _yAxis.setLine(yAxisLine);
-    _yAxis.setSummary(ySummary);
-    painter.drawLine(yAxisLine);
-    std::vector<int> yTicks = _yAxis.ticks();
-    std::vector<double> yTickValues = _yAxis.tickValues();
-
-    drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
-
-    // X axis on bottom - labels
-    int bottomY = plotHeight - _plotMargin.bottom();
-    QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
-    painter.drawLine(xAxisLine);
-    drawBars(painter, xAxisLine);
-
     QWidget::paintEvent(event);
 }
 

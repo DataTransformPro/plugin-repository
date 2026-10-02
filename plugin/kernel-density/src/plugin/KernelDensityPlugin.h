@@ -1,5 +1,5 @@
-#ifndef DTP_CHARTPLUGIN_H
-#define DTP_CHARTPLUGIN_H
+#ifndef DTP_KERNELDENSITYPLUGIN_H
+#define DTP_KERNELDENSITYPLUGIN_H
 #include <QObject>
 #include <QPointer>
 #include "Version.h"
@@ -48,4 +48,4 @@ class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInter
 };
 }  // namespace plg::kde
 
-#endif  // DTP_CHARTPLUGIN_H
+#endif  // DTP_KERNELDENSITYPLUGIN_H

@@ -15,19 +15,18 @@ enum class AxisType { X, Y };
  **/
 class Axis {
     QLineF _line;
-    SeriesSummaryPtr _summary = nullptr;  // do not own
-    size_t _ticks = -1;
+    SeriesSummaryPtr _summary = nullptr;  // shared with the DataSeries summary
     bool _includeZeroBaseline = true;
 
    public:
-    Axis();
+    Axis() = default;
     Axis(const QLineF& line, const SeriesSummaryPtr& summary);
     ~Axis() = default;
 
     // scaled correctly for axis length - includes a tick at pixel 0 for the
     // baseline itself when setIncludeZeroBaseline(false) is in effect, so the
     // series' own minimum gets labelled
-    std::vector<int> ticks();
+    std::vector<int> ticks() const;
 
     // pixel count for unit value in summary data
     double pixelsPerUnit() const;
@@ -44,9 +43,8 @@ class Axis {
     // step size
     int tickDecimalPlaces() const;
 
-    int tickCount() const {
-        return _ticks;
-    }
+    // number of entries ticks() returns; 0 when no summary has been set
+    size_t tickCount() const;
 
     void setLine(const QLineF& line);
     void setSummary(const SeriesSummaryPtr& summary);
@@ -59,8 +57,8 @@ class Axis {
     Axis(const Axis&) = delete;
     Axis& operator=(const Axis&) = delete;
 
-    Axis(Axis&& other) noexcept;
-    Axis& operator=(Axis&& other) noexcept;
+    Axis(Axis&&) noexcept = default;
+    Axis& operator=(Axis&&) noexcept = default;
 
    private:
     double tickGap() const;

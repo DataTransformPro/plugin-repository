@@ -3,7 +3,6 @@
 #include <QPainterPath>
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
 
 namespace plg::kde {
 
@@ -59,90 +58,36 @@ std::vector<double> monotoneTangents(const std::vector<QPointF>& points) {
 }
 }  // namespace
 
-CurvedLinePlot::CurvedLinePlot(QWidget* parent) : Plot(parent) {
+CurvedLinePlot::CurvedLinePlot(QWidget* parent) : DualAxisPlot(parent) {
     _xAxis.setIncludeZeroBaseline(false);
     _yAxis.setIncludeZeroBaseline(false);
 }
 
-void CurvedLinePlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
-    switch (axis) {
-        case AxisType::X:
-            if (_yData && _yData->size() != series->size()) {
-                throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size. x: " +
-                                            std::to_string(series->size()) + " y: " + std::to_string(_yData->size()));
-            }
-            _xData = series;
-            break;
-        case AxisType::Y:
-            if (_xData && _xData->size() != series->size()) {
-                throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size. x: " +
-                                            std::to_string(_xData->size()) + " y: " + std::to_string(series->size()));
-            }
-            _yData = series;
-            break;
-    }
-}
-
 void CurvedLinePlot::setData(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries) {
-    if (xSeries->size() != ySeries->size()) {
-        throw std::invalid_argument("CurvedLinePlot: x and y data series must be the same size. x: " + std::to_string(xSeries->size()) +
-                                    " y: " + std::to_string(ySeries->size()));
-    }
+    requireSameSize(xSeries, ySeries);
     _xData = xSeries;
     _yData = ySeries;
     update();
 }
 
-void CurvedLinePlot::clear() {
-    _yData.reset();
-    _xData.reset();
-    update();
-}
-
 void CurvedLinePlot::paintEvent(QPaintEvent* event) {
-    if (!_xData || !_yData || _xData->size() == 0 || _yData->size() == 0) {
-        QWidget::paintEvent(event);
-        return;
+    try {
+        if (!_xData || !_yData || _xData->size() == 0 || _yData->size() == 0) {
+            QWidget::paintEvent(event);
+            return;
+        }
+
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const QLineF xAxisLine = layoutBothAxes(painter);
+
+        drawCurve(painter, xAxisLine);
+
+    } catch (const std::exception& e) {
+        qCCritical(LC_KDE_CHART) << "CurvedLinePlot::paintEvent: exception:" << e.what();
+    } catch (...) {
+        qCCritical(LC_KDE_CHART) << "CurvedLinePlot::paintEvent: unknown exception";
     }
-
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    int plotWidth = rect().width();
-    int plotHeight = rect().height();
-
-    SeriesSummaryPtr ySummary = _yData->summary();
-
-    int digits = axisDigits(ySummary->max);
-
-    // Y axis on left - is actually values
-    const int left = _plotMargin.left() + digits * 5;
-
-    painter.setPen(QPen(_axisColor));
-    // Y axis on left
-    QLineF yAxisLine(left, _plotMargin.top(), left, plotHeight - _plotMargin.bottom());
-
-    _yAxis.setLine(yAxisLine);
-    _yAxis.setSummary(ySummary);
-    painter.drawLine(yAxisLine);
-    std::vector<int> yTicks = _yAxis.ticks();
-    std::vector<double> yTickValues = _yAxis.tickValues();
-
-    drawVerticalTicks(painter, yTickValues, _yAxis.tickDecimalPlaces(), digits, yAxisLine, yTicks);
-
-    // X axis on bottom
-    int bottomY = plotHeight - _plotMargin.bottom();
-    QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
-    painter.drawLine(xAxisLine);
-    const SeriesSummaryPtr xSummary = _xData->summary();
-    _xAxis.setLine(xAxisLine);
-    _xAxis.setSummary(xSummary);
-    digits = axisDigits(xSummary->max);
-    std::vector<int> xTicks = _xAxis.ticks();
-    std::vector<double> xTickValues = _xAxis.tickValues();
-    drawHorizontalTicks(painter, xTickValues, _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
-
-    drawCurve(painter, xAxisLine);
-
     QWidget::paintEvent(event);
 }
 

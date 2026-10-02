@@ -13,7 +13,7 @@ namespace plg::kde {
 KernelDensityPlugin::KernelDensityPlugin() {
     // constructed by the host's QPluginLoader, so no exception may escape; _chart stays null on failure
     try {
-        auto chart = std::make_unique<ChartWidget>("");
+        auto chart = std::make_unique<ChartWidget>(QString());
         chart->addPlot(new CurvedLinePlot());
         _chart = chart.release();
     } catch (const std::exception& e) {
@@ -36,7 +36,7 @@ void KernelDensityPlugin::setTitle(const QString& title) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setTitle: chart widget has been deleted";
             return;
         }
-        _chart->setTitle(title.toStdString());
+        _chart->setTitle(title);
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::setTitle: exception:" << e.what();
     } catch (...) {
@@ -54,7 +54,10 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
             const DataSeriesDoublePtr seriesX = std::make_shared<DataSeries<double>>();
             const DataSeriesDoublePtr seriesY = std::make_shared<DataSeries<double>>();
 
-            for (api::DensityPoint point : data) {
+            seriesX->reserve(data.size());
+            seriesY->reserve(data.size());
+
+            for (const auto& point : data) {
                 seriesX->add(point.x);
                 seriesY->add(point.density);
             }
@@ -132,6 +135,11 @@ api::PluginVersion KernelDensityPlugin::version() const {
     return {DTP_KDE_PLUGIN_VERSION_MAJOR, DTP_KDE_PLUGIN_VERSION_MINOR, DTP_KDE_PLUGIN_VERSION_PATCH};
 }
 
+/**
+ * Open Source Plugins always return true, as there is no license to activate.
+ * @param pastedLicenseText
+ * @return
+ */
 bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) {
     return true;
 }

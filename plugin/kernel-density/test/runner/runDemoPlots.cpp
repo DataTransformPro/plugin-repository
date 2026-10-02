@@ -34,9 +34,6 @@ ChartWidget* buildBarPlot() {
     std::vector data = {22, 23, 25, 57, 59};
     DataSeriesPtr series = std::make_shared<DataSeries<int>>(data);
 
-    // std::vector data = {0.1, 0.15, 0.2, 0.23, 0.4, 0.57, 0.76, 0.81};
-    // DataSeriesPtr series = std::make_shared<DataSeries<double>>(data);
-
     std::vector<std::string> names = {"Tom", "Adam", "Paul", "Kathy", "Serge"};
     auto* plotWidget = new BarPlot();
     chartWidget->addPlot(plotWidget);
@@ -54,13 +51,6 @@ ChartWidget* buildScatterPlot() {
 
     std::vector dataY = {15, 27, 57, 62, 64, 70, 74, 77, 81, 81};
     DataSeriesPtr seriesY = std::make_shared<DataSeries<int>>(dataY);
-
-    // std::vector dataX ={1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-    // std::vector dataX = {-1, -2, -3, -4, -5, -6, -7, -8, -9, -10};
-    // DataSeriesPtr seriesX = std::make_shared<DataSeries<int>>(dataX);
-    //
-    // std::vector dataY = {-1, -2, -3, -4, -5, -6, -7, -8, -9, -10};
-    // DataSeriesPtr seriesY = std::make_shared<DataSeries<int>>(dataY);
 
     auto* plotWidget = new ScatterPlot();
     chartWidget->addPlot(plotWidget);

@@ -30,6 +30,8 @@ add_library(kernel_density_plugin SHARED
         src/chart/core/ChartWidget.h
         src/chart/core/Plot.cpp
         src/chart/core/Plot.h
+        src/chart/core/DualAxisPlot.cpp
+        src/chart/core/DualAxisPlot.h
         src/chart/core/DataSeries.h
         src/chart/core/Axis.h
         src/chart/core/SeriesSummary.h
@@ -90,6 +92,8 @@ if(BUILD_TESTING)
             src/chart/core/MathUtil.h
             src/chart/core/Plot.cpp
             src/chart/core/Plot.h
+            src/chart/core/DualAxisPlot.cpp
+            src/chart/core/DualAxisPlot.h
             src/chart/core/BarPlot.cpp
             src/chart/core/BarPlot.h
             src/chart/core/ScatterPlot.cpp

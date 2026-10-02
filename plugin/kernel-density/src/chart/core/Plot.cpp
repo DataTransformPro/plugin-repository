@@ -8,8 +8,17 @@
 
 namespace plg::kde {
 
+Q_LOGGING_CATEGORY(LC_KDE_CHART, "plugin.kde.chart")
+
 static constexpr int TICK_SIZE = 5;
 static constexpr int LABEL_GAP = 15;
+// vertical-axis labels sit left of the tick, right-aligned by approximate digit width
+static constexpr int Y_LABEL_GAP = 10;
+static constexpr int Y_LABEL_DIGIT_WIDTH = 8;
+// shifts label baseline down so text is vertically centred on the tick
+static constexpr int Y_LABEL_BASELINE_OFFSET = 4;
+// horizontal-axis labels are centred on the tick using half the approximate digit width
+static constexpr int X_LABEL_DIGIT_HALF_WIDTH = 4;
 
 Plot::Plot(QWidget* parent) : QWidget(parent) {
 }
@@ -18,8 +27,8 @@ void Plot::setPen(const QColor& penColor) {
     _penColor = penColor;
 }
 
-void Plot::setBrush(const QColor& penColor) {
-    _brushColor = penColor;
+void Plot::setBrush(const QColor& brushColor) {
+    _brushColor = brushColor;
 }
 
 void Plot::setAxisPen(const QColor& penColor) {
@@ -35,7 +44,7 @@ void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickV
     for (size_t i = 0; i < ticks.size(); ++i) {
         int tick = ticks[i];
         painter.drawLine(x, startY - tick, x - TICK_SIZE, startY - tick);
-        painter.drawText(x - 10 - (digits * 8), startY - tick + 4, QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawText(x - Y_LABEL_GAP - (digits * Y_LABEL_DIGIT_WIDTH), startY - tick + Y_LABEL_BASELINE_OFFSET, QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 
@@ -49,7 +58,7 @@ void Plot::drawHorizontalTicks(QPainter& painter, const std::vector<double>& tic
         int tick = ticks[i];
         double x = startX + tick;
         painter.drawLine(x, y, x, y + TICK_SIZE);
-        painter.drawText(x - (digits * 4), y + TICK_SIZE + LABEL_GAP, QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawText(x - (digits * X_LABEL_DIGIT_HALF_WIDTH), y + TICK_SIZE + LABEL_GAP, QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 
@@ -59,5 +68,10 @@ int Plot::axisDigits(double n) {
         return 1;
     }
     return static_cast<int>(std::abs(std::floor(std::log10(magnitude)))) + 1;
+}
+
+int Plot::axisDigits(double min, double max) {
+    const int digits = axisDigits(std::max(std::abs(min), std::abs(max)));
+    return min < 0.0 ? digits + 1 : digits;
 }
 }  // namespace plg::kde

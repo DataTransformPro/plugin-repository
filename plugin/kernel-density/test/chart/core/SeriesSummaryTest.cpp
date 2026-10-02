@@ -8,17 +8,17 @@
 using namespace plg::kde;
 
 TEST_CASE("SeriesSummary aggregate initialization sets all fields", "[SeriesSummary]") {
-    SeriesSummary summary{1.0, 99.0, 42.0};
+    SeriesSummary summary{1.0, 99.0, 42};
 
     REQUIRE(summary.min == Catch::Approx(1.0));
     REQUIRE(summary.max == Catch::Approx(99.0));
-    REQUIRE(summary.n == Catch::Approx(42.0));
+    REQUIRE(summary.n == 42);
 }
 
 TEST_CASE("SeriesSummaryPtr constructed via make_shared sets all fields", "[SeriesSummary]") {
-    SeriesSummaryPtr summary = std::make_shared<SeriesSummary>(0.0, 57.0, 5.0);
+    SeriesSummaryPtr summary = std::make_shared<SeriesSummary>(0.0, 57.0, 5);
 
     REQUIRE(summary->min == Catch::Approx(0.0));
     REQUIRE(summary->max == Catch::Approx(57.0));
-    REQUIRE(summary->n == Catch::Approx(5.0));
+    REQUIRE(summary->n == 5);
 }

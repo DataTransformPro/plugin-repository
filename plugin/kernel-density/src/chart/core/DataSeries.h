@@ -1,6 +1,8 @@
 #ifndef DTP_DATASERIES_H
 #define DTP_DATASERIES_H
+#include <algorithm>
 #include <concepts>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -42,7 +44,7 @@ class DataSeries : public DataSeriesBase {
 
     DataSeries() = default;
 
-    DataSeries(const std::vector<T>& values) : _values(values) {
+    explicit DataSeries(const std::vector<T> values) : _values(std::move(values)) {
     }
 
     ~DataSeries() override = default;
@@ -64,6 +66,10 @@ class DataSeries : public DataSeriesBase {
 
     void clear() override {
         _values.clear();
+    }
+
+    void reserve(size_t capacity) {
+        _values.reserve(capacity);
     }
 
     void add(T value) {

@@ -1,17 +1,16 @@
 #include <QPluginLoader>
-#include <QLibrary>
 #include <QDir>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <iostream>
 #include <QApplication>
 #include <QLayout>
-#include <QPushButton>
 #include <QWidget>
 #include <random>
 
 #include "dtp/PluginInterface.h"
 #include "dtp/KernelDensityPluginInterface.h"
+#include "dtp/WidgetPluginInterface.h"
 
 
 void clearPlot(api::KernelDensityPluginInterface* kde) {
@@ -22,13 +21,10 @@ void generatePlot(QWidget* parent, api::KernelDensityPluginInterface* kde) {
     kde->clearPlot();
     std::random_device rd;
 
-    // 2. Initialize the standard 32-bit Mersenne Twister engine with the seed
     std::mt19937 gen(rd());
 
-    // 3. Define the inclusive distribution range [min, max]
     std::uniform_int_distribution<int> distrib(1, 20);
 
-    // 4. Generate the random number
     int random_num = distrib(gen);
     std::cout << "Random number: " << random_num << std::endl;
     QVector<api::DensityPoint> data;
@@ -100,8 +96,12 @@ int main(int argc, char* argv[]) {
         kde->setPen(Qt::red);
         kde->setAxisPen(Qt::green);
 
-        QWidget* chart = nullptr;
-        QMetaObject::invokeMethod(dynamic_cast<QObject*>(kde), "createWidget", Q_RETURN_ARG(QWidget*, chart));
+        auto* widgetPlugin = qobject_cast<api::WidgetPluginInterface*>(dynamic_cast<QObject*>(kde));
+        QWidget* chart = widgetPlugin ? widgetPlugin->createWidget() : nullptr;
+        if (!chart) {
+            throw std::runtime_error("kernel_density_plugin did not provide a chart widget");
+        }
+
         layout->addWidget(chart, 1);
         initButtonPanel(&window, &app, kde);
         window.show();

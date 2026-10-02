@@ -9,20 +9,20 @@ namespace plg::kde {
 
 const static int STRETCH = 1;
 
-ChartWidget::ChartWidget(const std::string& title, QWidget* parent) : QWidget(parent) {
+ChartWidget::ChartWidget(const QString& title, QWidget* parent) : QWidget(parent) {
     _mainLayout = new QVBoxLayout(this);
     _mainLayout->setContentsMargins(0, 2, 0, 0);
 
     _titlePanel = new QHBoxLayout();
-    _titleLabel = new QLabel(title.c_str(), this);
+    _titleLabel = new QLabel(title, this);
     _titlePanel->addWidget(_titleLabel);
     _titlePanel->setAlignment(Qt::AlignCenter);
 
     _mainLayout->addLayout(_titlePanel);
 }
 
-void ChartWidget::setTitle(const std::string& title) const {
-    _titleLabel->setText(title.c_str());
+void ChartWidget::setTitle(const QString& title) {
+    _titleLabel->setText(title);
 }
 
 void ChartWidget::addPlot(Plot* plot) {
@@ -35,17 +35,10 @@ void ChartWidget::addPlot(Plot* plot) {
 }
 
 void ChartWidget::clearPlot() const {
-    _titleLabel->setText("");
+    _titleLabel->clear();
     if (_plot) {
         _plot->clear();
     }
 }
 
-void ChartWidget::showEvent(QShowEvent* event) {
-    QPalette palette = this->palette();
-    // palette.setColor(QPalette::Window, QColor(190, 0, 0));
-    this->setPalette(palette);
-
-    QWidget::showEvent(event);
-}
 }  // namespace plg::kde

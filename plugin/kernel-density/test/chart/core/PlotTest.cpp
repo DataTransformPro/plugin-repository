@@ -15,6 +15,10 @@ class TestablePlot : public Plot {
         return axisDigits(n);
     }
 
+    static int callAxisDigits(double min, double max) {
+        return axisDigits(min, max);
+    }
+
     void clear() override {
     }
 };
@@ -44,4 +48,15 @@ TEST_CASE("axisDigits returns places right of the decimal point for values under
     REQUIRE(TestablePlot::callAxisDigits(0.5) == 2);
     REQUIRE(TestablePlot::callAxisDigits(0.76) == 2);
     REQUIRE(TestablePlot::callAxisDigits(0.05) == 3);
+}
+
+TEST_CASE("axisDigits for a range sizes from the larger magnitude", "[Plot]") {
+    REQUIRE(TestablePlot::callAxisDigits(0, 57) == 2);
+    REQUIRE(TestablePlot::callAxisDigits(3, 1000) == 4);
+}
+
+TEST_CASE("axisDigits for a range adds one for a negative minimum", "[Plot]") {
+    REQUIRE(TestablePlot::callAxisDigits(-1000, 5) == 5);
+    REQUIRE(TestablePlot::callAxisDigits(-10, -1) == 3);
+    REQUIRE(TestablePlot::callAxisDigits(-1, 500) == 4);
 }

@@ -11,7 +11,7 @@ namespace {
 // prints "[tags] test name" as each test case starts, so a run shows which
 // class ("[Axis]", "[BarPlot]", ...) and which test is executing - tags
 // double as the "class name" here since these are plain TEST_CASEs, not
-// TEST_CASE_METHOD fixtures (whose className Catch2 would otherwise basic-report)
+// TEST_CASE_METHOD fixtures (whose className Catch2 would otherwise report)
 class TestCaseNameListener : public Catch::EventListenerBase {
    public:
     using EventListenerBase::EventListenerBase;
