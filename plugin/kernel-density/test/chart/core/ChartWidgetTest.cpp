@@ -11,6 +11,19 @@
 
 using namespace plg::kde;
 
+namespace {
+// true if widget is managed by layout or any of its nested layouts
+bool inLayout(QLayout* layout, const QWidget* widget) {
+    for (int i = 0; i < layout->count(); ++i) {
+        QLayoutItem* item = layout->itemAt(i);
+        if (item->widget() == widget || (item->layout() && inLayout(item->layout(), widget))) {
+            return true;
+        }
+    }
+    return false;
+}
+}  // namespace
+
 TEST_CASE("ChartWidget constructor displays the given title", "[ChartWidget]") {
     ChartWidget widget("Sales");
 
@@ -91,4 +104,32 @@ TEST_CASE("ChartWidget getPlot is null and clearPlot is safe after the plot is d
 
     REQUIRE(widget.getPlot() == nullptr);
     REQUIRE_NOTHROW(widget.clearPlot());
+}
+
+TEST_CASE("ChartWidget addPlot lays out a new plot after the old one was deleted elsewhere", "[ChartWidget]") {
+    ChartWidget widget("Chart");
+    widget.addPlot(new BarPlot());
+    const int layoutItems = widget.layout()->count();
+    delete widget.getPlot();
+
+    auto* second = new CurvedLinePlot();
+    widget.addPlot(second);
+
+    REQUIRE(widget.layout()->count() == layoutItems);
+    REQUIRE(inLayout(widget.layout(), second));
+}
+
+TEST_CASE("ChartWidget addPlot lays out a new plot after the old one was moved out of its layout", "[ChartWidget]") {
+    ChartWidget widget("Chart");
+    QWidget elsewhere;
+    QPointer<Plot> first = new BarPlot();
+    widget.addPlot(first);
+    first->setParent(&elsewhere);
+
+    auto* second = new CurvedLinePlot();
+    widget.addPlot(second);
+
+    REQUIRE(first.isNull());
+    REQUIRE(widget.getPlot() == second);
+    REQUIRE(inLayout(widget.layout(), second));
 }

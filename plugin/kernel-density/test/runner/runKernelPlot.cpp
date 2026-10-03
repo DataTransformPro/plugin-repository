@@ -62,20 +62,19 @@ void initButtonPanel(QWidget* parent, QApplication* app, api::KernelDensityPlugi
     parent->layout()->addWidget(buttonPanel);
 }
 
-api::KernelDensityPluginInterface* loadPlugin() {
+QObject* loadPlugin() {
     // pluginLibrary lives at the project root
     QDir pluginsDir(QStringLiteral(PLUGIN_LIBRARY_DIR));
 
     QPluginLoader loader(pluginsDir.absoluteFilePath("kernel_density_plugin"));
     QObject* plugin = loader.instance();
 
-    api::KernelDensityPluginInterface* densityPlugin = qobject_cast<api::KernelDensityPluginInterface*>(plugin);
-    if (!densityPlugin) {
+    if (!qobject_cast<api::KernelDensityPluginInterface*>(plugin)) {
         std::cout << "Failed to load kernel_density_plugin plugin: " << loader.errorString().toStdString() << std::endl;
         throw std::runtime_error("Failed to load kernel_density_plugin plugin");
     }
 
-    return densityPlugin;
+    return plugin;
 }
 
 int main(int argc, char* argv[]) {
@@ -91,12 +90,13 @@ int main(int argc, char* argv[]) {
         layout->setSpacing(0);
         window.setLayout(layout);
 
-        api::KernelDensityPluginInterface* kde = loadPlugin();
+        QObject* plugin = loadPlugin();
+        auto* kde = qobject_cast<api::KernelDensityPluginInterface*>(plugin);
 
         kde->setPen(Qt::red);
         kde->setAxisPen(Qt::green);
 
-        auto* widgetPlugin = qobject_cast<api::WidgetPluginInterface*>(dynamic_cast<QObject*>(kde));
+        auto* widgetPlugin = qobject_cast<api::WidgetPluginInterface*>(plugin);
         QWidget* chart = widgetPlugin ? widgetPlugin->createWidget() : nullptr;
         if (!chart) {
             throw std::runtime_error("kernel_density_plugin did not provide a chart widget");

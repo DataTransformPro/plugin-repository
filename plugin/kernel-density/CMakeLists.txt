@@ -38,10 +38,6 @@ add_library(kernel_density_plugin SHARED
         src/chart/core/Axis.cpp
         src/chart/core/MathUtil.h
         src/chart/core/MathUtil.cpp
-        src/chart/core/BarPlot.cpp
-        src/chart/core/BarPlot.h
-        src/chart/core/ScatterPlot.cpp
-        src/chart/core/ScatterPlot.h
         src/chart/core/CurvedLinePlot.cpp
         src/chart/core/CurvedLinePlot.h
         src/plugin/KernelDensityPlugin.cpp

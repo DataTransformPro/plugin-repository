@@ -31,16 +31,20 @@ void ChartWidget::addPlot(Plot* plot) {
         return;
     }
     plot->setParent(this);
-    if (_plot) {
-        // swap into the current plot's slot so its layout and stretch are kept
-        delete _mainLayout->replaceWidget(_plot, plot);
-        delete _plot;
-    } else {
-        auto* plotLayout = new QHBoxLayout();
-        plotLayout->setContentsMargins(5, 0, 5, 0);
-        plotLayout->addWidget(plot, STRETCH);
-        _mainLayout->addLayout(plotLayout, STRETCH);
+    if (!_plotLayout) {
+        _plotLayout = new QHBoxLayout();
+        _plotLayout->setContentsMargins(5, 0, 5, 0);
+        _mainLayout->addLayout(_plotLayout, STRETCH);
     }
+    // swap into the current plot's slot so its stretch is kept; the current plot may
+    // already be gone from the layout (deleted, or moved away by a caller), so fall back to adding
+    QLayoutItem* replaced = _plot ? _plotLayout->replaceWidget(_plot, plot) : nullptr;
+    if (replaced) {
+        delete replaced;
+    } else {
+        _plotLayout->addWidget(plot, STRETCH);
+    }
+    delete _plot;
     _plot = plot;
 }
 

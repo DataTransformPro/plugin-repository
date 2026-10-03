@@ -1,5 +1,6 @@
 #include "KernelDensityPlugin.h"
 
+#include <QApplication>
 #include <QLoggingCategory>
 #include <algorithm>
 #include <memory>
@@ -41,8 +42,10 @@ KernelDensityPlugin::KernelDensityPlugin() {
 }
 
 KernelDensityPlugin::~KernelDensityPlugin() {
-    // once handed out via createWidget() the host owns the widget, parented or not
-    if (_chart && !_handedOut) {
+    // once handed out via createWidget() the host owns the widget, parented or not.
+    // QPluginLoader can destroy the plugin during static teardown after QApplication
+    // is gone, when a QWidget can no longer be safely destroyed; leave it to process exit
+    if (_chart && !_handedOut && QApplication::instance()) {
         delete _chart;
     }
 }
