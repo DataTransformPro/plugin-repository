@@ -19,7 +19,7 @@ void ScatterPlot::paintEvent(QPaintEvent* event) {
         painter.setRenderHint(QPainter::Antialiasing);
         const QLineF xAxisLine = layoutBothAxes(painter);
 
-        painter.setBrush(_brushColor);
+        painter.setBrush(brushColor());
         int points = static_cast<int>(xData()->size());
         for (int i = 0; i < points; ++i) {
             double x = xAxisLine.x1() + xAxis().toPixelOffset(xData()->valueAt(i));

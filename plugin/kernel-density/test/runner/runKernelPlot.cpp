@@ -7,6 +7,7 @@
 #include <QLayout>
 #include <QWidget>
 #include <random>
+#include <stdexcept>
 
 #include "dtp/PluginInterface.h"
 #include "dtp/KernelDensityPluginInterface.h"

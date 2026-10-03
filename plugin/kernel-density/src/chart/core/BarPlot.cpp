@@ -48,8 +48,8 @@ void BarPlot::paintEvent(QPaintEvent* event) {
         const double left = yAxisLine.x1();
 
         // X axis on bottom - labels
-        int bottomY = plotHeight - _plotMargin.bottom();
-        QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
+        int bottomY = plotHeight - plotMargin().bottom();
+        QLineF xAxisLine(left, bottomY, plotWidth - plotMargin().right(), bottomY);
         painter.drawLine(xAxisLine);
         drawBars(painter, xAxisLine);
 
@@ -71,13 +71,15 @@ void BarPlot::drawBars(QPainter& painter, const QLineF& xLine) const {
     double margin = BAR_PLOT_LEFT_MARGIN;
     double barStart = (xLine.length() - margin) / bars;
     double barWidth = (std::max)(BAR_MIN_WIDTH, barStart - BAR_GAP);
-    painter.setBrush(_brushColor);
+    painter.setBrush(brushColor());
 
+    // bars grow from the value-0 row, not the axis baseline - with negative
+    // data the baseline is the series minimum, so negatives extend downward
+    const double zeroY = xLine.y1() - _yAxis.toPixelOffset(0.0);
     for (int i = 0; i < bars; ++i) {
-        double barHeight = _yAxis.toPixelOffset(_data->valueAt(i));
+        double valueY = xLine.y1() - _yAxis.toPixelOffset(_data->valueAt(i));
         double x = xLine.x1() + margin + (i * barStart);
-        double y = xLine.y1() - barHeight;
-        painter.drawRect(QRectF(x, y, barWidth, barHeight));
+        painter.drawRect(QRectF(QPointF(x, valueY), QPointF(x + barWidth, zeroY)).normalized());
         drawBarPlotLabel(painter, x, xLine.y1(), barWidth, _labels[i]);
     }
 }

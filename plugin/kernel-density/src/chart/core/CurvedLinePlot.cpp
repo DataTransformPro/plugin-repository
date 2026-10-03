@@ -105,7 +105,7 @@ void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
     path.moveTo(plotPoints[0]);
 
     if (points == 1) {
-        painter.setPen(QPen(_penColor, CURVE_LINE_WIDTH));
+        painter.setPen(QPen(penColor(), CURVE_LINE_WIDTH));
         painter.drawPath(path);
         return;
     }
@@ -122,7 +122,7 @@ void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
         path.cubicTo(ctrl1, ctrl2, plotPoints[i + 1]);
     }
 
-    painter.setPen(QPen(_penColor, CURVE_LINE_WIDTH));
+    painter.setPen(QPen(penColor(), CURVE_LINE_WIDTH));
     painter.drawPath(path);
 }
 }  // namespace plg::kde

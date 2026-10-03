@@ -3,6 +3,8 @@
 #include <QApplication>
 #include <QLoggingCategory>
 #include <algorithm>
+#include <cmath>
+#include <iterator>
 #include <memory>
 
 #include "../chart/core/CurvedLinePlot.h"
@@ -81,8 +83,7 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
             std::ranges::copy_if(data, std::back_inserter(sorted),
                          [](const api::DensityPoint& p) { return std::isfinite(p.x) && std::isfinite(p.density); });
 
-            std::ranges::stable_sort(sorted,
-                             [](const api::DensityPoint& a, const api::DensityPoint& b) { return a.x < b.x; });
+            std::ranges::stable_sort(sorted, {}, &api::DensityPoint::x);
 
             const DataSeriesDoublePtr seriesX = std::make_shared<DataSeries<double>>();
             const DataSeriesDoublePtr seriesY = std::make_shared<DataSeries<double>>();

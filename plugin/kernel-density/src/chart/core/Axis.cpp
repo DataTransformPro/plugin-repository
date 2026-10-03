@@ -14,9 +14,15 @@ namespace plg::kde {
 static constexpr double TOP_GAP = 10.0;
 
 // fewest gridlines a chosen tick step should produce before falling back to a
-// finer step - matches totalTicks()'s own "raise to 4 if below this" floor,
-// so that clamp is only ever a last resort rather than the normal path
+// finer step - also totalTicks()'s floor, so its FALLBACK_TICKS clamp is only
+// ever a last resort rather than the normal path
 static constexpr int MIN_NICE_TICKS = 3;
+
+// tick count used when the computed count falls below MIN_NICE_TICKS (or is NaN)
+static constexpr int FALLBACK_TICKS = 4;
+
+// most ticks drawn on an axis
+static constexpr int MAX_TICKS = 10;
 
 Axis::Axis(const QLineF& line, const SeriesSummary& summary) : _line(line), _summary(summary) {
 }
@@ -49,10 +55,12 @@ double Axis::tickGap() const {
 
 int Axis::totalTicks() const {
     double ticks = std::ceil((_summary->max - baseline()) / tickGap());
-    if (!(ticks >= 3))
-        return 4;
-    if (ticks > 10)
-        return 10;
+    if (!(ticks >= MIN_NICE_TICKS)) {
+        return FALLBACK_TICKS;
+    }
+    if (ticks > MAX_TICKS) {
+        return MAX_TICKS;
+    }
     return static_cast<int>(ticks);
 }
 
@@ -76,29 +84,14 @@ double Axis::pixelsPerUnit() const {
  */
 std::vector<int> Axis::ticks() const {
     std::vector<int> ticks;
-    if (!_summary) {
-        return ticks;
-    }
-    double gap = tickGap();
-    int total = totalTicks();
-    double ppu = pixelsPerUnit();
-
-    // when the baseline isn't pinned to zero, it's the series' own minimum,
-    // so label it too by starting the tick run at the axis line's pixel 0
-    int start = _includeZeroBaseline ? 1 : 0;
-    for (int i = start; i <= total; ++i) {
-        ticks.push_back(static_cast<int>(std::round(i * gap * ppu)));
+    for (double value : tickValues()) {
+        ticks.push_back(static_cast<int>(std::round(toPixelOffset(value))));
     }
     return ticks;
 }
 
 size_t Axis::tickCount() const {
-    if (!_summary) {
-        return 0;
-    }
-    // same range ticks() iterates: [start, totalTicks()]
-    int start = _includeZeroBaseline ? 1 : 0;
-    return static_cast<size_t>(totalTicks() - start + 1);
+    return tickValues().size();
 }
 
 double Axis::toPixelOffset(double value) const {
@@ -106,6 +99,20 @@ double Axis::toPixelOffset(double value) const {
         return 0.0;
     }
     return (value - baseline()) * pixelsPerUnit();
+}
+
+double Axis::firstTickOffset() const {
+    double gap = tickGap();
+    double base = baseline();
+    // the epsilon stops a baseline that is already a multiple (give or take
+    // floating-point noise) from being pushed up a whole step
+    double offset = std::ceil(base / gap - 1e-9) * gap - base;
+    // degenerate summaries (e.g. an empty series) can overflow here - keep the
+    // run anchored at the baseline itself, as before
+    if (!std::isfinite(offset) || offset < gap * 1e-9) {
+        return 0.0;
+    }
+    return offset;
 }
 
 std::vector<double> Axis::tickValues() const {
@@ -116,9 +123,16 @@ std::vector<double> Axis::tickValues() const {
     double gap = tickGap();
     int total = totalTicks();
     double base = baseline();
-    int start = _includeZeroBaseline ? 1 : 0;
-    for (int i = start; i <= total; ++i) {
-        values.push_back(base + i * gap);
+    double offset = firstTickOffset();
+
+    // ticks sit on multiples of gap within [baseline, baseline + total * gap].
+    // A baseline that is itself a multiple gets a tick only when it isn't
+    // pinned to zero; otherwise the first multiple above it is one step short
+    // of the top, so the run has one fewer tick.
+    int start = (offset == 0.0 && _includeZeroBaseline) ? 1 : 0;
+    int last = offset == 0.0 ? total : total - 1;
+    for (int i = start; i <= last; ++i) {
+        values.push_back(base + offset + i * gap);
     }
     return values;
 }

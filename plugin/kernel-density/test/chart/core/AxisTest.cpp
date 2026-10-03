@@ -240,6 +240,29 @@ TEST_CASE("axis - setIncludeZeroBaseline(false) starts the axis, and its lowest 
     REQUIRE(ax.toPixelOffset(40.0) == Catch::Approx(0.0));
 }
 
+TEST_CASE("axis - setIncludeZeroBaseline(false) with a non-round minimum puts ticks on multiples of the tick step", "[Axis]") {
+    QLineF line;
+    line.setP1(QPointF(0, 0));
+    line.setP2(QPointF(1000, 0));
+    // regression test: ticks used to sit at min + i * gap (-3.27, -2.27, ...),
+    // so their labels ("-3", "-2", ...) misstated their positions
+    SeriesSummary s{-3.27, 3.5, 5};
+    Axis ax(line, s);
+    ax.setIncludeZeroBaseline(false);
+
+    std::vector<int> ticks = ax.ticks();
+    std::vector<double> values = ax.tickValues();
+    std::vector<double> expected = {-3, -2, -1, 0, 1, 2, 3};
+    REQUIRE(values.size() == expected.size());
+    REQUIRE(ticks.size() == values.size());
+    REQUIRE(ax.tickCount() == values.size());
+    for (size_t i = 0; i < expected.size(); ++i) {
+        REQUIRE(values[i] == Catch::Approx(expected[i]).margin(1e-9));
+        REQUIRE(ticks[i] == static_cast<int>(std::round(ax.toPixelOffset(expected[i]))));
+    }
+    REQUIRE(ticks.front() > 0);  // -3.27 itself sits at pixel 0, unlabelled
+}
+
 TEST_CASE("axis - move assignment preserves behaviour of the source axis", "[Axis]") {
     QLineF line;
     line.setP1(QPointF(0, 0));

@@ -58,8 +58,8 @@ QLineF DualAxisPlot::layoutBothAxes(QPainter& painter) {
     const double left = yAxisLine.x1();
 
     // X axis on bottom
-    const int bottomY = plotHeight - _plotMargin.bottom();
-    QLineF xAxisLine(left, bottomY, plotWidth - _plotMargin.right(), bottomY);
+    const int bottomY = plotHeight - plotMargin().bottom();
+    QLineF xAxisLine(left, bottomY, plotWidth - plotMargin().right(), bottomY);
     painter.drawLine(xAxisLine);
     _xAxis.setLine(xAxisLine);
     _xAxis.setSummary(xSummary);

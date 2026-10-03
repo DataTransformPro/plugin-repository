@@ -21,6 +21,7 @@
 - Follow the surrounding coding style.
 - Keep functions focused.
 - Avoid unnecessary virtual interfaces.
+- Sort with simplest function possible. If necessary, sort with C++20 ranges using: `std::ranges::sort(range, comparator, projection)`, e.g. `std::ranges::sort(points, {}, &Point::x)`.
 - to minimize ABI issues, interfaces should use Qt classes only eg. QString, QVector.
 
 ## Directories

@@ -20,9 +20,9 @@ class Axis {
     Axis(const QLineF& line, const SeriesSummary& summary);
     ~Axis() = default;
 
-    // scaled correctly for axis length - includes a tick at pixel 0 for the
-    // baseline itself when setIncludeZeroBaseline(false) is in effect, so the
-    // series' own minimum gets labelled
+    // scaled correctly for axis length - when setIncludeZeroBaseline(false) is
+    // in effect and the series' minimum is itself a multiple of the tick step,
+    // includes a tick at pixel 0 so that minimum gets labelled
     std::vector<int> ticks() const;
 
     // pixel count for unit value in summary data
@@ -60,6 +60,10 @@ class Axis {
    private:
     double tickGap() const;
     int totalTicks() const;
+
+    // distance from baseline() up to the first multiple of tickGap(), in data
+    // units; 0 when the baseline already sits on one
+    double firstTickOffset() const;
 
     // value that sits at the very start (pixel 0) of the axis line - see
     // setIncludeZeroBaseline()

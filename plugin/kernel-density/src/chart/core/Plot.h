@@ -19,10 +19,11 @@ Q_DECLARE_LOGGING_CATEGORY(LC_KDE_CHART)
 class Plot : public QWidget {
     Q_OBJECT
 
-   protected:
+    // private so subclasses change them only through the setters, which also repaint
     QColor _penColor = QColor(100, 100, 200);
     QColor _brushColor = QColor(26, 5, 163);
     QColor _axisColor = QColor(100, 100, 100);
+    QMargins _plotMargin = {30, 5, 5, 30};  // LTRB
 
    public:
     explicit Plot(QWidget* parent = nullptr);
@@ -42,7 +43,10 @@ class Plot : public QWidget {
     Plot& operator=(const Plot&) = delete;
 
    protected:
-    QMargins _plotMargin = {30, 5, 5, 30};  // LTRB
+    const QColor& penColor() const { return _penColor; }
+    const QColor& brushColor() const { return _brushColor; }
+    const QColor& axisColor() const { return _axisColor; }
+    const QMargins& plotMargin() const { return _plotMargin; }
     // extra left margin per y-axis label digit
     static constexpr int Y_AXIS_MARGIN_PER_DIGIT = 5;
     static int axisDigits(double n);

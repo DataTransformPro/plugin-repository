@@ -7,7 +7,7 @@
 namespace plg::kde {
 
 /**
- * A dual-axis plot displays two different data series on the same graph using separate vertical (y) or horizontal (x) axes.
+ * A plot of paired X/Y series sharing one X axis and one Y axis.
  */
 class DualAxisPlot : public Plot {
     Q_OBJECT
@@ -67,7 +67,7 @@ class DualAxisPlot : public Plot {
     void setIncludeZeroBaseline(bool includeZeroBaseline);
 
     // lays out and draws the Y axis (left) and X axis (bottom) for _xData and
-    // _yData with their ticks, in _axisColor. Both series must be set.
+    // _yData with their ticks, in axisColor(). Both series must be set.
     // Returns the X axis line, whose p1 is the plot origin.
     QLineF layoutBothAxes(QPainter& painter);
 };
