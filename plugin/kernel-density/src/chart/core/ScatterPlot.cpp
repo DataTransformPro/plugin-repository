@@ -10,7 +10,7 @@ ScatterPlot::ScatterPlot(QWidget* parent) : DualAxisPlot(parent) {
 
 void ScatterPlot::paintEvent(QPaintEvent* event) {
     try {
-        if (!xData() || !yData() || xData()->size() == 0 || yData()->size() == 0) {
+        if (!hasData()) {
             QWidget::paintEvent(event);
             return;
         }

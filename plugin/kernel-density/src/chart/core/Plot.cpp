@@ -38,9 +38,9 @@ void Plot::setAxisPen(const QColor& penColor) {
     update();
 }
 
-QLineF Plot::layoutYAxis(QPainter& painter, Axis& yAxis, const SeriesSummaryPtr& ySummary) const {
+QLineF Plot::layoutYAxis(QPainter& painter, Axis& yAxis, const SeriesSummary& ySummary) const {
     const int plotHeight = rect().height();
-    const int digits = axisDigits(ySummary->min, ySummary->max);
+    const int digits = axisDigits(ySummary.min, ySummary.max);
 
     // Y axis on left - is actually values
     const int left = _plotMargin.left() + digits * Y_AXIS_MARGIN_PER_DIGIT;

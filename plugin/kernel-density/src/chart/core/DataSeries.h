@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <concepts>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -19,7 +20,7 @@ class DataSeriesBase {
     virtual ~DataSeriesBase() = default;
     virtual size_t size() const = 0;
 
-    virtual SeriesSummaryPtr summary() const = 0;
+    virtual SeriesSummary summary() const = 0;
 
     virtual void clear() = 0;
 
@@ -83,14 +84,14 @@ class DataSeries : public DataSeriesBase {
         return static_cast<double>(_values[index]);
     }
 
-    SeriesSummaryPtr summary() const override {
-        SeriesSummaryPtr summary = std::make_shared<SeriesSummary>();
-        summary->min = (std::numeric_limits<double>::max)();
-        summary->max = std::numeric_limits<double>::lowest();
-        summary->n = _values.size();
+    SeriesSummary summary() const override {
+        SeriesSummary summary;
+        summary.min = (std::numeric_limits<double>::max)();
+        summary.max = std::numeric_limits<double>::lowest();
+        summary.n = _values.size();
         for (const auto& value : _values) {
-            summary->min = (std::min)(summary->min, static_cast<double>(value));
-            summary->max = (std::max)(summary->max, static_cast<double>(value));
+            summary.min = (std::min)(summary.min, static_cast<double>(value));
+            summary.max = (std::max)(summary.max, static_cast<double>(value));
         }
         return summary;
     }

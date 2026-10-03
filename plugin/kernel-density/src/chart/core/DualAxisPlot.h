@@ -50,6 +50,11 @@ class DualAxisPlot : public Plot {
         return _yData;
     }
 
+    // true when both series are set and non-empty
+    bool hasData() const {
+        return _xData && _yData && _xData->size() > 0 && _yData->size() > 0;
+    }
+
     const Axis& xAxis() const {
         return _xAxis;
     }

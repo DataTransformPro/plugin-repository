@@ -49,8 +49,8 @@ void DualAxisPlot::requireSameSize(const DataSeriesPtr& xSeries, const DataSerie
 }
 
 QLineF DualAxisPlot::layoutBothAxes(QPainter& painter) {
-    const SeriesSummaryPtr xSummary = _xData->summary();
-    const SeriesSummaryPtr ySummary = _yData->summary();
+    const SeriesSummary xSummary = _xData->summary();
+    const SeriesSummary ySummary = _yData->summary();
     const int plotWidth = rect().width();
     const int plotHeight = rect().height();
 
@@ -63,7 +63,7 @@ QLineF DualAxisPlot::layoutBothAxes(QPainter& painter) {
     painter.drawLine(xAxisLine);
     _xAxis.setLine(xAxisLine);
     _xAxis.setSummary(xSummary);
-    const int digits = axisDigits(xSummary->min, xSummary->max);
+    const int digits = axisDigits(xSummary.min, xSummary.max);
     const std::vector<int> xTicks = _xAxis.ticks();
     drawHorizontalTicks(painter, _xAxis.tickValues(), _xAxis.tickDecimalPlaces(), digits, xAxisLine, xTicks);
 

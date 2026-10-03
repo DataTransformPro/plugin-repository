@@ -68,7 +68,7 @@ void CurvedLinePlot::setData(const DataSeriesPtr& xSeries, const DataSeriesPtr& 
 
 void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     try {
-        if (!xData() || !yData() || xData()->size() == 0 || yData()->size() == 0) {
+        if (!hasData()) {
             QWidget::paintEvent(event);
             return;
         }

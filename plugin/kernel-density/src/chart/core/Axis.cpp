@@ -18,11 +18,11 @@ static constexpr double TOP_GAP = 10.0;
 // so that clamp is only ever a last resort rather than the normal path
 static constexpr int MIN_NICE_TICKS = 3;
 
-Axis::Axis(const QLineF& line, const SeriesSummaryPtr& summary) : _line(line), _summary(summary) {
+Axis::Axis(const QLineF& line, const SeriesSummary& summary) : _line(line), _summary(summary) {
 }
 
 double Axis::baseline() const {
-    assert(_summary != nullptr && "Axis must have a summary");
+    assert(_summary.has_value() && "Axis must have a summary");
     if (_includeZeroBaseline) {
         return (std::min)(0.0, _summary->min);
     }
@@ -30,7 +30,7 @@ double Axis::baseline() const {
 }
 
 double Axis::tickGap() const {
-    assert(_summary != nullptr && "Axis must have a summary");
+    assert(_summary.has_value() && "Axis must have a summary");
     double span = _summary->max - baseline();
     double magnitude = plg::kde::roundUpToPowerOf10(span) / 10;
 
@@ -57,7 +57,7 @@ int Axis::totalTicks() const {
 }
 
 double Axis::pixelsPerUnit() const {
-    if (_summary == nullptr) {
+    if (!_summary) {
         return 0.0;
     }
 
@@ -76,7 +76,7 @@ double Axis::pixelsPerUnit() const {
  */
 std::vector<int> Axis::ticks() const {
     std::vector<int> ticks;
-    if (_summary == nullptr) {
+    if (!_summary) {
         return ticks;
     }
     double gap = tickGap();
@@ -93,7 +93,7 @@ std::vector<int> Axis::ticks() const {
 }
 
 size_t Axis::tickCount() const {
-    if (_summary == nullptr) {
+    if (!_summary) {
         return 0;
     }
     // same range ticks() iterates: [start, totalTicks()]
@@ -102,7 +102,7 @@ size_t Axis::tickCount() const {
 }
 
 double Axis::toPixelOffset(double value) const {
-    if (_summary == nullptr) {
+    if (!_summary) {
         return 0.0;
     }
     return (value - baseline()) * pixelsPerUnit();
@@ -110,7 +110,7 @@ double Axis::toPixelOffset(double value) const {
 
 std::vector<double> Axis::tickValues() const {
     std::vector<double> values;
-    if (_summary == nullptr) {
+    if (!_summary) {
         return values;
     }
     double gap = tickGap();
@@ -124,7 +124,7 @@ std::vector<double> Axis::tickValues() const {
 }
 
 int Axis::tickDecimalPlaces() const {
-    if (_summary == nullptr) {
+    if (!_summary) {
         return 0;
     }
     double gap = tickGap();
@@ -138,7 +138,7 @@ void Axis::setLine(const QLineF& line) {
     _line = line;
 }
 
-void Axis::setSummary(const SeriesSummaryPtr& summary) {
+void Axis::setSummary(const SeriesSummary& summary) {
     _summary = summary;
 }
 

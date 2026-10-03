@@ -15,7 +15,7 @@ TEST_CASE("axis - more than 1", "[Axis]") {
     line.setP1(QPointF(0, 0));
     int lineEnd = 1000;
     line.setP2(QPointF(lineEnd, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary s{0, 57, 5};
     Axis ax(line, s);
 
     std::vector<int> ticks = ax.ticks();
@@ -32,7 +32,7 @@ TEST_CASE("axis - small doubles", "[Axis]") {
     line.setP1(QPointF(0, 0));
     int lineEnd = 1000;
     line.setP2(QPointF(lineEnd, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 0.76, 23);
+    SeriesSummary s{0, 0.76, 23};
     Axis ax(line, s);
 
     std::vector<int> ticks = ax.ticks();
@@ -50,7 +50,7 @@ TEST_CASE("axis - prefers a finer nice step over padding out a small range", "[A
     // a decade-based gap of 10 would only need 2 ticks to cover 15 (below the
     // minimum of 3), so a finer nice step (5) should be chosen instead of
     // forcing 4 ticks at gap 10 (which would overshoot to 40)
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 15, 4);
+    SeriesSummary s{0, 15, 4};
     Axis ax(line, s);
 
     std::vector<int> ticks = ax.ticks();
@@ -71,7 +71,7 @@ TEST_CASE("axis - a max sitting exactly on a decade boundary does not overshoot 
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(1, 10, 10);
+    SeriesSummary s{1, 10, 10};
     Axis ax(line, s);
 
     std::vector<double> values = ax.tickValues();
@@ -85,7 +85,7 @@ TEST_CASE("axis - totalTicks still clamps to a minimum of 4 for a degenerate zer
     // every value identical and non-positive, so baseline() == min == max and
     // the span is exactly 0 - no nice step can produce a real tick count, so
     // totalTicks() falls back to its minimum-of-4 clamp
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(-5, -5, 3);
+    SeriesSummary s{-5, -5, 3};
 
     Axis zeroBaseline(line, s);
     REQUIRE(zeroBaseline.ticks().size() == 4);
@@ -99,7 +99,7 @@ TEST_CASE("axis - tickValues returns round-number data-space values", "[Axis]") 
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary s{0, 57, 5};
     Axis ax(line, s);
 
     std::vector<double> values = ax.tickValues();
@@ -114,7 +114,7 @@ TEST_CASE("axis - tickDecimalPlaces is 0 when the tick step is a whole number", 
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary s{0, 57, 5};
     Axis ax(line, s);
 
     REQUIRE(ax.tickDecimalPlaces() == 0);
@@ -124,7 +124,7 @@ TEST_CASE("axis - tickDecimalPlaces reflects the fractional tick step", "[Axis]"
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 0.76, 23);
+    SeriesSummary s{0, 0.76, 23};
     Axis ax(line, s);
 
     REQUIRE(ax.tickDecimalPlaces() == 1);
@@ -134,7 +134,7 @@ TEST_CASE("axis - tickDecimalPlaces keeps the half-step labels of a 0..1.5 span 
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 1.5, 5);
+    SeriesSummary s{0, 1.5, 5};
     Axis ax(line, s);
 
     // tick step is 0.5, so labels need one decimal place: rounding -log10(0.5)
@@ -153,7 +153,7 @@ TEST_CASE("axis - tickDecimalPlaces counts both decimals of a 0.05 half-step", "
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 0.15, 5);
+    SeriesSummary s{0, 0.15, 5};
     Axis ax(line, s);
 
     // tick step is 0.05: rounding -log10(0.05) gives 1 place, rendering 0.05/0.10/0.15
@@ -180,13 +180,13 @@ TEST_CASE("axis - setLine and setSummary reconfigure an existing axis", "[Axis]"
     QLineF shortLine;
     shortLine.setP1(QPointF(0, 0));
     shortLine.setP2(QPointF(100, 0));
-    SeriesSummaryPtr smallSummary = std::make_shared<SeriesSummary>(0, 0.76, 23);
+    SeriesSummary smallSummary{0, 0.76, 23};
     Axis ax(shortLine, smallSummary);
 
     QLineF longLine;
     longLine.setP1(QPointF(0, 0));
     longLine.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr largeSummary = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary largeSummary{0, 57, 5};
     ax.setLine(longLine);
     ax.setSummary(largeSummary);
 
@@ -196,7 +196,7 @@ TEST_CASE("axis - setLine and setSummary reconfigure an existing axis", "[Axis]"
 }
 
 TEST_CASE("axis - keeps its own copy of the line, unaffected by later changes to the caller's line", "[Axis]") {
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary s{0, 57, 5};
     Axis ax;
     {
         QLineF line(QPointF(0, 0), QPointF(1000, 0));
@@ -214,7 +214,7 @@ TEST_CASE("axis - move construction preserves behaviour of the source axis", "[A
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary s{0, 57, 5};
     Axis original(line, s);
 
     Axis moved(std::move(original));
@@ -228,7 +228,7 @@ TEST_CASE("axis - setIncludeZeroBaseline(false) starts the axis, and its lowest 
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(40, 57, 5);
+    SeriesSummary s{40, 57, 5};
     Axis ax(line, s);
     ax.setIncludeZeroBaseline(false);
 
@@ -244,7 +244,7 @@ TEST_CASE("axis - move assignment preserves behaviour of the source axis", "[Axi
     QLineF line;
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>(0, 57, 5);
+    SeriesSummary s{0, 57, 5};
     Axis original(line, s);
     Axis target;
 
@@ -260,7 +260,7 @@ TEST_CASE("axis - an empty series summary falls back to the minimum tick count",
     line.setP1(QPointF(0, 0));
     line.setP2(QPointF(1000, 0));
     // what DataSeries::summary() returns for an empty series
-    SeriesSummaryPtr s = std::make_shared<SeriesSummary>((std::numeric_limits<double>::max)(), std::numeric_limits<double>::lowest(), 0);
+    SeriesSummary s{(std::numeric_limits<double>::max)(), std::numeric_limits<double>::lowest(), 0};
 
     Axis zeroBaseline(line, s);
     REQUIRE(zeroBaseline.ticks().size() == 4);

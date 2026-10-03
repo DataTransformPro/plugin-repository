@@ -98,31 +98,31 @@ TEST_CASE("valueAt throws on out-of-range access", "[DataSeries]") {
 TEST_CASE("summary computes min, max and count for integers", "[DataSeries]") {
     DataSeries<int> series(std::vector{4, 1, 9, 3});
 
-    SeriesSummaryPtr summary = series.summary();
+    SeriesSummary summary = series.summary();
 
-    REQUIRE(summary->min == Catch::Approx(1));
-    REQUIRE(summary->max == Catch::Approx(9));
-    REQUIRE(summary->n == 4);
+    REQUIRE(summary.min == Catch::Approx(1));
+    REQUIRE(summary.max == Catch::Approx(9));
+    REQUIRE(summary.n == 4);
 }
 
 TEST_CASE("summary computes min, max and count for doubles", "[DataSeries]") {
     DataSeries<double> series(std::vector<double>{0.5, 10.2, 0.05});
 
-    SeriesSummaryPtr summary = series.summary();
+    SeriesSummary summary = series.summary();
 
-    REQUIRE(summary->min == Catch::Approx(0.05));
-    REQUIRE(summary->max == Catch::Approx(10.2));
-    REQUIRE(summary->n == 3);
+    REQUIRE(summary.min == Catch::Approx(0.05));
+    REQUIRE(summary.max == Catch::Approx(10.2));
+    REQUIRE(summary.n == 3);
 }
 
 TEST_CASE("summary of a single-value series reports that value as both min and max", "[DataSeries]") {
     DataSeries<int> series(std::vector{42});
 
-    SeriesSummaryPtr summary = series.summary();
+    SeriesSummary summary = series.summary();
 
-    REQUIRE(summary->min == Catch::Approx(42));
-    REQUIRE(summary->max == Catch::Approx(42));
-    REQUIRE(summary->n == 1);
+    REQUIRE(summary.min == Catch::Approx(42));
+    REQUIRE(summary.max == Catch::Approx(42));
+    REQUIRE(summary.n == 1);
 }
 
 TEST_CASE("DataSeriesBase pointer exposes size, valueAt and summary polymorphically", "[DataSeries]") {
@@ -130,5 +130,5 @@ TEST_CASE("DataSeriesBase pointer exposes size, valueAt and summary polymorphica
 
     REQUIRE(series->size() == 3);
     REQUIRE(series->valueAt(1) == Catch::Approx(2.0));
-    REQUIRE(series->summary()->max == Catch::Approx(3));
+    REQUIRE(series->summary().max == Catch::Approx(3));
 }

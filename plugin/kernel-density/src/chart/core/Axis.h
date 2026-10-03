@@ -1,6 +1,7 @@
 #ifndef DTP_AXIS_H
 #define DTP_AXIS_H
 #include <QLineF>
+#include <optional>
 
 #include "DataSeries.h"
 
@@ -11,12 +12,12 @@ enum class AxisType { X, Y };
 // Maps a series summary onto an axis line: baseline, tick spacing, tick positions and labels
 class Axis {
     QLineF _line;
-    SeriesSummaryPtr _summary = nullptr;  // shared with the DataSeries summary
+    std::optional<SeriesSummary> _summary;  // snapshot of the series summary taken at the last layout
     bool _includeZeroBaseline = true;
 
    public:
     Axis() = default;
-    Axis(const QLineF& line, const SeriesSummaryPtr& summary);
+    Axis(const QLineF& line, const SeriesSummary& summary);
     ~Axis() = default;
 
     // scaled correctly for axis length - includes a tick at pixel 0 for the
@@ -43,7 +44,7 @@ class Axis {
     size_t tickCount() const;
 
     void setLine(const QLineF& line);
-    void setSummary(const SeriesSummaryPtr& summary);
+    void setSummary(const SeriesSummary& summary);
 
     // when true (the default), the axis baseline is 0 unless the series dips
     // below zero; when false, the axis always starts at the series' own
