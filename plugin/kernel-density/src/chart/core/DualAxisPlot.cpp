@@ -19,6 +19,19 @@ void DualAxisPlot::addDataSeries(AxisType axis, const DataSeriesPtr& series) {
             _yData = series;
             break;
     }
+    update();
+}
+
+void DualAxisPlot::setSeries(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries) {
+    requireSameSize(xSeries, ySeries);
+    _xData = xSeries;
+    _yData = ySeries;
+    update();
+}
+
+void DualAxisPlot::setIncludeZeroBaseline(bool includeZeroBaseline) {
+    _xAxis.setIncludeZeroBaseline(includeZeroBaseline);
+    _yAxis.setIncludeZeroBaseline(includeZeroBaseline);
 }
 
 void DualAxisPlot::clear() {

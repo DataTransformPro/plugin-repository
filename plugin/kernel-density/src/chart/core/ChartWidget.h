@@ -12,8 +12,7 @@ namespace plg::kde {
 
 class ChartWidget : public QWidget {
     Q_OBJECT
-    QVBoxLayout* _mainLayout;
-    QHBoxLayout* _titlePanel;
+    QVBoxLayout* _mainLayout = nullptr;
     QPointer<Plot> _plot;  // null if the plot is deleted by anything other than this widget
     QLabel* _titleLabel = nullptr;
 

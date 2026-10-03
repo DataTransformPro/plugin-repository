@@ -59,20 +59,16 @@ std::vector<double> monotoneTangents(const std::vector<QPointF>& points) {
 }  // namespace
 
 CurvedLinePlot::CurvedLinePlot(QWidget* parent) : DualAxisPlot(parent) {
-    _xAxis.setIncludeZeroBaseline(false);
-    _yAxis.setIncludeZeroBaseline(false);
+    setIncludeZeroBaseline(false);
 }
 
 void CurvedLinePlot::setData(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries) {
-    requireSameSize(xSeries, ySeries);
-    _xData = xSeries;
-    _yData = ySeries;
-    update();
+    setSeries(xSeries, ySeries);
 }
 
 void CurvedLinePlot::paintEvent(QPaintEvent* event) {
     try {
-        if (!_xData || !_yData || _xData->size() == 0 || _yData->size() == 0) {
+        if (!xData() || !yData() || xData()->size() == 0 || yData()->size() == 0) {
             QWidget::paintEvent(event);
             return;
         }
@@ -92,7 +88,7 @@ void CurvedLinePlot::paintEvent(QPaintEvent* event) {
 }
 
 void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
-    int points = static_cast<int>(_xData->size());
+    int points = static_cast<int>(xData()->size());
     if (points == 0) {
         return;
     }
@@ -100,8 +96,8 @@ void CurvedLinePlot::drawCurve(QPainter& painter, const QLineF& xLine) const {
     std::vector<QPointF> plotPoints;
     plotPoints.reserve(points);
     for (int i = 0; i < points; ++i) {
-        double x = xLine.x1() + _xAxis.toPixelOffset(_xData->valueAt(i));
-        double y = xLine.y1() - _yAxis.toPixelOffset(_yData->valueAt(i));
+        double x = xLine.x1() + xAxis().toPixelOffset(xData()->valueAt(i));
+        double y = xLine.y1() - yAxis().toPixelOffset(yData()->valueAt(i));
         plotPoints.emplace_back(x, y);
     }
 

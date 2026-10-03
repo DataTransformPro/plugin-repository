@@ -11,12 +11,28 @@ Q_LOGGING_CATEGORY(LC_KDE_PLUGIN, "plugin.kde")
 }
 
 namespace plg::kde {
+void KernelDensityPlugin::buildChart() {
+    auto chart = std::make_unique<ChartWidget>(_title);
+    auto* plot = new CurvedLinePlot();
+    chart->addPlot(plot);
+    if (_penColor) {
+        plot->setPen(*_penColor);
+    }
+    if (_brushColor) {
+        plot->setBrush(*_brushColor);
+    }
+    if (_axisColor) {
+        plot->setAxisPen(*_axisColor);
+    }
+    // release method gives up ownership so the widget isn't deleted at the end of this function
+    _chart = chart.release();
+    _handedOut = false;
+}
+
 KernelDensityPlugin::KernelDensityPlugin() {
     // constructed by the host's QPluginLoader, so no exception may escape; _chart stays null on failure
     try {
-        auto chart = std::make_unique<ChartWidget>(QString());
-        chart->addPlot(new CurvedLinePlot());
-        _chart = chart.release();
+        buildChart();
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::KernelDensityPlugin: exception:" << e.what();
     } catch (...) {
@@ -25,14 +41,15 @@ KernelDensityPlugin::KernelDensityPlugin() {
 }
 
 KernelDensityPlugin::~KernelDensityPlugin() {
-    // once handed out via createWidget() the host owns the widget; only delete it if never parented
-    if (_chart && !_chart->parent()) {
+    // once handed out via createWidget() the host owns the widget, parented or not
+    if (_chart && !_handedOut) {
         delete _chart;
     }
 }
 
 void KernelDensityPlugin::setTitle(const QString& title) {
     try {
+        _title = title;
         if (!_chart) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setTitle: chart widget has been deleted";
             return;
@@ -54,8 +71,14 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
         if (auto* plot = dynamic_cast<CurvedLinePlot*>(_chart->getPlot())) {
             // the curve joins points in index order, so it needs them in ascending x;
             // hosts may send them in any order
-            QVector<api::DensityPoint> sorted = data;
-            std::stable_sort(sorted.begin(), sorted.end(),
+            QVector<api::DensityPoint> sorted;
+            sorted.reserve(data.size());
+
+            //remove NaN/Inf
+            std::ranges::copy_if(data, std::back_inserter(sorted),
+                         [](const api::DensityPoint& p) { return std::isfinite(p.x) && std::isfinite(p.density); });
+
+            std::ranges::stable_sort(sorted,
                              [](const api::DensityPoint& a, const api::DensityPoint& b) { return a.x < b.x; });
 
             const DataSeriesDoublePtr seriesX = std::make_shared<DataSeries<double>>();
@@ -82,6 +105,7 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
 
 void KernelDensityPlugin::setPen(const QColor& penColor) {
     try {
+        _penColor = penColor;
         if (!_chart) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setPen: chart widget has been deleted";
             return;
@@ -100,6 +124,7 @@ void KernelDensityPlugin::setPen(const QColor& penColor) {
 
 void KernelDensityPlugin::setBrush(const QColor& brushColor) {
     try {
+        _brushColor = brushColor;
         if (!_chart) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setBrush: chart widget has been deleted";
             return;
@@ -118,6 +143,7 @@ void KernelDensityPlugin::setBrush(const QColor& brushColor) {
 
 void KernelDensityPlugin::setAxisPen(const QColor& penColor) {
     try {
+        _axisColor = penColor;
         if (!_chart) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::setAxisPen: chart widget has been deleted";
             return;
@@ -138,14 +164,12 @@ QWidget* KernelDensityPlugin::createWidget() {
     try {
         // the host owns and may delete a previously returned widget; rebuild it if so
         if (!_chart) {
-            auto chart = std::make_unique<ChartWidget>(QString());
-            chart->addPlot(new CurvedLinePlot());
-            // release method gives up ownership so the widget isn't deleted at the end of the if block
-            _chart = chart.release();
+            buildChart();
         } else if (_chart->parent()) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: chart widget is already parented; "
                                         "returning the same instance will reparent it";
         }
+        _handedOut = true;
         return _chart;
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: exception:" << e.what();
@@ -162,7 +186,7 @@ api::PluginVersion KernelDensityPlugin::version() const {
 /**
  * Open Source Plugins always return true, as there is no license to activate.
  */
-bool KernelDensityPlugin::activateLicense(const QString& pastedLicenseText) {
+bool KernelDensityPlugin::activateLicense(const QString& /*pastedLicenseText*/) {
     return true;
 }
 
@@ -184,6 +208,8 @@ QString KernelDensityPlugin::pluginDescription() const {
 
 void KernelDensityPlugin::clearPlot() {
     try {
+        // ChartWidget::clearPlot() clears the title too, so a rebuilt chart must not restore it
+        _title.clear();
         if (!_chart) {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::clearPlot: chart widget has been deleted";
             return;

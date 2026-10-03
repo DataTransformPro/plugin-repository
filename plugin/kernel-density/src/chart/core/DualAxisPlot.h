@@ -11,11 +11,13 @@ namespace plg::kde {
  */
 class DualAxisPlot : public Plot {
     Q_OBJECT
-   protected:
     DataSeriesPtr _xData;
     DataSeriesPtr _yData;
     Axis _xAxis;
     Axis _yAxis;
+
+    // throws std::invalid_argument when both series are set but differ in size
+    static void requireSameSize(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries);
 
    public:
     explicit DualAxisPlot(QWidget* parent = nullptr);
@@ -36,8 +38,28 @@ class DualAxisPlot : public Plot {
     void clear() override;
 
    protected:
-    // throws std::invalid_argument when both series are set but differ in size
-    static void requireSameSize(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries);
+    // replaces both series together, validating them against each other rather
+    // than against any previously held series; throws std::invalid_argument on a size mismatch
+    void setSeries(const DataSeriesPtr& xSeries, const DataSeriesPtr& ySeries);
+
+    const DataSeriesPtr& xData() const {
+        return _xData;
+    }
+
+    const DataSeriesPtr& yData() const {
+        return _yData;
+    }
+
+    const Axis& xAxis() const {
+        return _xAxis;
+    }
+
+    const Axis& yAxis() const {
+        return _yAxis;
+    }
+
+    // see Axis::setIncludeZeroBaseline(); applies to both axes
+    void setIncludeZeroBaseline(bool includeZeroBaseline);
 
     // lays out and draws the Y axis (left) and X axis (bottom) for _xData and
     // _yData with their ticks, in _axisColor. Both series must be set.

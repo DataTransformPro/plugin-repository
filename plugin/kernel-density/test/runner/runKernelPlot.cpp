@@ -66,7 +66,7 @@ api::KernelDensityPluginInterface* loadPlugin() {
     // pluginLibrary lives at the project root
     QDir pluginsDir(QStringLiteral(PLUGIN_LIBRARY_DIR));
 
-    QPluginLoader loader(pluginsDir.absoluteFilePath("kernel_density_plugin.dylib"));
+    QPluginLoader loader(pluginsDir.absoluteFilePath("kernel_density_plugin"));
     QObject* plugin = loader.instance();
 
     api::KernelDensityPluginInterface* densityPlugin = qobject_cast<api::KernelDensityPluginInterface*>(plugin);

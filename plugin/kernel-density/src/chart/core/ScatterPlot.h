@@ -10,14 +10,13 @@ class ScatterPlot : public DualAxisPlot {
     explicit ScatterPlot(QWidget* parent = nullptr);
     ~ScatterPlot() override = default;
 
-   protected:
-    void paintEvent(QPaintEvent* event) override;
-
-   private:
     ScatterPlot(const ScatterPlot&) = delete;
     ScatterPlot(ScatterPlot&&) = delete;
     ScatterPlot& operator=(const ScatterPlot&) = delete;
     ScatterPlot& operator=(ScatterPlot&&) = delete;
+
+   protected:
+    void paintEvent(QPaintEvent* event) override;
 };
 
 }  // namespace plg::kde

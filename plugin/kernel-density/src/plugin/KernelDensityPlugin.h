@@ -2,6 +2,7 @@
 #define DTP_KERNELDENSITYPLUGIN_H
 #include <QObject>
 #include <QPointer>
+#include <optional>
 #include "dtp/Version.h"
 #include "dtp/KernelDensityPluginInterface.h"
 #include "../chart/core/ChartWidget.h"
@@ -14,6 +15,16 @@ class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInter
     Q_INTERFACES(api::PluginInterface api::KernelDensityPluginInterface api::WidgetPluginInterface)
     Q_PLUGIN_METADATA(IID DTP_PLUGIN_INTERFACE("org.epistatic.KernelDensityPluginInterface") FILE "KernelDensityPlugin.json")
     QPointer<ChartWidget> _chart;
+    // true once createWidget() has given _chart to the host, which then owns it
+    bool _handedOut = false;
+    // last values set by the host, re-applied when the chart is rebuilt after the host deletes it
+    QString _title;
+    std::optional<QColor> _penColor;
+    std::optional<QColor> _brushColor;
+    std::optional<QColor> _axisColor;
+
+    // builds a chart with the cached title and colours applied; may throw
+    void buildChart();
 
    public:
     KernelDensityPlugin();

@@ -11,12 +11,12 @@ ChartWidget::ChartWidget(const QString& title, QWidget* parent) : QWidget(parent
     _mainLayout = new QVBoxLayout(this);
     _mainLayout->setContentsMargins(0, 2, 0, 0);
 
-    _titlePanel = new QHBoxLayout();
+    auto* titlePanel = new QHBoxLayout();
     _titleLabel = new QLabel(title, this);
-    _titlePanel->addWidget(_titleLabel);
-    _titlePanel->setAlignment(Qt::AlignCenter);
+    titlePanel->addWidget(_titleLabel);
+    titlePanel->setAlignment(Qt::AlignCenter);
 
-    _mainLayout->addLayout(_titlePanel);
+    _mainLayout->addLayout(titlePanel);
 }
 
 void ChartWidget::setTitle(const QString& title) {

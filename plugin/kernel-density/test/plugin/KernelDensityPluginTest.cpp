@@ -134,6 +134,19 @@ TEST_CASE("KernelDensityPlugin setters are safe and createWidget rebuilds after 
     REQUIRE_NOTHROW(render(rebuilt.get()));
 }
 
+TEST_CASE("KernelDensityPlugin keeps the title set while the host had deleted the widget", "[KernelDensityPlugin]") {
+    api::KernelDensityPluginInterface* kde = densityPlugin();
+    delete widgetPlugin()->createWidget();
+
+    kde->setTitle(QStringLiteral("Remembered"));
+
+    std::unique_ptr<QWidget> rebuilt(widgetPlugin()->createWidget());
+    REQUIRE(rebuilt != nullptr);
+    auto* label = rebuilt->findChild<QLabel*>();
+    REQUIRE(label != nullptr);
+    REQUIRE(label->text() == QStringLiteral("Remembered"));
+}
+
 TEST_CASE("KernelDensityPlugin addData draws unsorted points the same as sorted points", "[KernelDensityPlugin]") {
     api::KernelDensityPluginInterface* kde = densityPlugin();
     QWidget* widget = widgetPlugin()->createWidget();

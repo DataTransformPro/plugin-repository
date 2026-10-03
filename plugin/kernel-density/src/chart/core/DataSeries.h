@@ -49,8 +49,8 @@ class DataSeries : public DataSeriesBase {
 
     ~DataSeries() override = default;
 
-    void setData(const std::vector<T>& values) {
-        _values = values;
+    void setData(std::vector<T> values) {
+        _values = std::move(values);
     }
 
     T& operator[](size_t index) {

@@ -167,6 +167,15 @@ TEST_CASE("axis - default constructed axis reports no ticks", "[Axis]") {
     REQUIRE(ax.tickCount() == 0);
 }
 
+TEST_CASE("axis - default constructed axis is safe to query without a summary", "[Axis]") {
+    Axis ax;
+
+    REQUIRE(ax.ticks().empty());
+    REQUIRE(ax.tickValues().empty());
+    REQUIRE(ax.toPixelOffset(5.0) == Catch::Approx(0.0));
+    REQUIRE(ax.tickDecimalPlaces() == 0);
+}
+
 TEST_CASE("axis - setLine and setSummary reconfigure an existing axis", "[Axis]") {
     QLineF shortLine;
     shortLine.setP1(QPointF(0, 0));

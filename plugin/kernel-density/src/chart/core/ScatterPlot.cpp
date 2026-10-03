@@ -5,13 +5,12 @@ namespace plg::kde {
 static constexpr int SCATTER_POINT_RADIUS = 4;
 
 ScatterPlot::ScatterPlot(QWidget* parent) : DualAxisPlot(parent) {
-    _xAxis.setIncludeZeroBaseline(false);
-    _yAxis.setIncludeZeroBaseline(false);
+    setIncludeZeroBaseline(false);
 }
 
 void ScatterPlot::paintEvent(QPaintEvent* event) {
     try {
-        if (!_xData || !_yData || _xData->size() == 0 || _yData->size() == 0) {
+        if (!xData() || !yData() || xData()->size() == 0 || yData()->size() == 0) {
             QWidget::paintEvent(event);
             return;
         }
@@ -21,10 +20,10 @@ void ScatterPlot::paintEvent(QPaintEvent* event) {
         const QLineF xAxisLine = layoutBothAxes(painter);
 
         painter.setBrush(_brushColor);
-        int points = static_cast<int>(_xData->size());
+        int points = static_cast<int>(xData()->size());
         for (int i = 0; i < points; ++i) {
-            double x = xAxisLine.x1() + _xAxis.toPixelOffset(_xData->valueAt(i));
-            double y = xAxisLine.y1() - _yAxis.toPixelOffset(_yData->valueAt(i));
+            double x = xAxisLine.x1() + xAxis().toPixelOffset(xData()->valueAt(i));
+            double y = xAxisLine.y1() - yAxis().toPixelOffset(yData()->valueAt(i));
             painter.drawEllipse(QPointF(x, y), SCATTER_POINT_RADIUS, SCATTER_POINT_RADIUS);
         }
     } catch (const std::exception& e) {

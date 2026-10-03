@@ -76,6 +76,9 @@ double Axis::pixelsPerUnit() const {
  */
 std::vector<int> Axis::ticks() const {
     std::vector<int> ticks;
+    if (_summary == nullptr) {
+        return ticks;
+    }
     double gap = tickGap();
     int total = totalTicks();
     double ppu = pixelsPerUnit();
@@ -99,11 +102,17 @@ size_t Axis::tickCount() const {
 }
 
 double Axis::toPixelOffset(double value) const {
+    if (_summary == nullptr) {
+        return 0.0;
+    }
     return (value - baseline()) * pixelsPerUnit();
 }
 
 std::vector<double> Axis::tickValues() const {
     std::vector<double> values;
+    if (_summary == nullptr) {
+        return values;
+    }
     double gap = tickGap();
     int total = totalTicks();
     double base = baseline();
@@ -115,6 +124,9 @@ std::vector<double> Axis::tickValues() const {
 }
 
 int Axis::tickDecimalPlaces() const {
+    if (_summary == nullptr) {
+        return 0;
+    }
     double gap = tickGap();
     // ceil, not round, so half/fifth steps (like 0.5, 0.05, 0.2) get enough places;
     // the epsilon stops an exact decade (0.1) from rounding up an extra place

@@ -25,14 +25,17 @@ Plot::Plot(QWidget* parent) : QWidget(parent) {
 
 void Plot::setPen(const QColor& penColor) {
     _penColor = penColor;
+    update();
 }
 
 void Plot::setBrush(const QColor& brushColor) {
     _brushColor = brushColor;
+    update();
 }
 
 void Plot::setAxisPen(const QColor& penColor) {
     _axisColor = penColor;
+    update();
 }
 
 QLineF Plot::layoutYAxis(QPainter& painter, Axis& yAxis, const SeriesSummaryPtr& ySummary) const {
