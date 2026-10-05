@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Summary</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 2rem; color: #222; background: #fff; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 6px 10px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .type { color: #666; font-size: 0.9em; }
+  .pct { color: #666; }
+  .summary { margin-bottom: 1.5rem; }
+  .summary h1 { font-size: 1.3rem; margin: 0 0 0.75rem; }
+  .summary dl { display: grid; grid-template-columns: max-content auto; gap: 4px 16px; margin: 0; }
+  .summary dt { font-weight: 600; }
+  .summary dd { margin: 0; }
+</style>
+</head>
+<body>
+<section class="summary">
+  <h1>observed_props_cna.csv</h1>
+  <dl>
+    <dt>Location</dt><dd>/Users/smerz/dev/devdata/observed_props_cna.csv</dd>
+    <dt>Rows</dt><dd>6,502</dd>
+    <dt>Columns</dt><dd>5</dd>
+    <dt>Missing values</dt><dd>0</dd>
+    <dt>File size</dt><dd>279.6 KB (286,323 bytes)</dd>
+  </dl>
+</section>
+<table>
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Variable</th>
+      <th>Data Type</th>
+      <th>Stats / Values</th>
+      <th>Freqs (% of Valid)</th>
+      <th>Valid</th>
+      <th>Missing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>source</td>
+      <td>char</td>
+      <td>1. Genie<br>2. TCGA</td>
+      <td>4472 (68.8%)<br>2030 (31.2%)</td>
+      <td>6502<br><span class="pct">(100.0%)</span></td>
+      <td>0<br><span class="pct">(0.0%)</span></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>cancer</td>
+      <td>char</td>
+      <td>1. BRCA<br>2. LUAD<br>3. SKCM<br>4. COAD<br>5. BLCA<br>[ 27 others ]</td>
+      <td>669 (10.3%)<br>631 (9.7%)<br>543 (8.4%)<br>490 (7.5%)<br>478 (7.4%)<br>3691 (56.8%)</td>
+      <td>6502<br><span class="pct">(100.0%)</span></td>
+      <td>0<br><span class="pct">(0.0%)</span></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>gene</td>
+      <td>char</td>
+      <td>1. PIK3CA<br>2. KMT2D<br>3. KRAS<br>4. TP53<br>5. BRAF<br>[ 709 others ]</td>
+      <td>38 (0.6%)<br>36 (0.6%)<br>36 (0.6%)<br>35 (0.5%)<br>33 (0.5%)<br>6324 (97.3%)</td>
+      <td>6502<br><span class="pct">(100.0%)</span></td>
+      <td>0<br><span class="pct">(0.0%)</span></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>mean_observed_prop</td>
+      <td>numeric</td>
+      <td>Mean (sd) : 0.006204 (0.01369)<br>min &lt; med &lt; max:<br>0.0002375 &lt; 0.002825 &lt; 0.4203<br>IQR (CV) : 0.004689 (2.206)</td>
+      <td>960 distinct values</td>
+      <td>6502<br><span class="pct">(100.0%)</span></td>
+      <td>0<br><span class="pct">(0.0%)</span></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>n</td>
+      <td>int</td>
+      <td>Mean (sd) : 1.094 (0.3526)<br>min &lt; med &lt; max:<br>1 &lt; 1 &lt; 5<br>IQR (CV) : 0 (0.3223)</td>
+      <td>5 distinct values</td>
+      <td>6502<br><span class="pct">(100.0%)</span></td>
+      <td>0<br><span class="pct">(0.0%)</span></td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

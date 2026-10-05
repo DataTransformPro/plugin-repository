@@ -9,6 +9,10 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
+# the plugin's own release version, independent of the interface version; split
+# into numeric parts for KernelDensityPlugin::version()
+set(DTP_KDE_PLUGIN_VERSION "0.10.1")
+
 find_package(Qt6 6.11...<6.13 COMPONENTS
         Core
         Gui
@@ -20,7 +24,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.26.1
+        GIT_TAG 0.27
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -55,9 +59,6 @@ configure_file(src/plugin/KernelDensityPlugin.json.in
         ${CMAKE_CURRENT_BINARY_DIR}/KernelDensityPlugin.json @ONLY)
 target_include_directories(kernel_density_plugin PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
-# the plugin's own release version, independent of the interface version; split
-# into numeric parts for KernelDensityPlugin::version()
-set(DTP_KDE_PLUGIN_VERSION "0.10.0")
 if(NOT DTP_KDE_PLUGIN_VERSION MATCHES "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
     message(FATAL_ERROR "DTP_KDE_PLUGIN_VERSION must be major.minor.patch, got '${DTP_KDE_PLUGIN_VERSION}'")
 endif()

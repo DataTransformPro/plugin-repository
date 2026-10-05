@@ -16,7 +16,7 @@ class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInter
     Q_PLUGIN_METADATA(IID DTP_PLUGIN_INTERFACE("org.epistatic.KernelDensityPluginInterface") FILE "KernelDensityPlugin.json")
     QPointer<ChartWidget> _chart;
     // true once createWidget() has given _chart to the host, which then owns it
-    bool _handedOut = false;
+    bool _hostOwnsChart = false;
     // last values set by the host, re-applied when the chart is rebuilt after the host deletes it
     QString _title;
     std::optional<QColor> _penColor;
@@ -56,6 +56,8 @@ class KernelDensityPlugin : public QObject, public api::KernelDensityPluginInter
     void addData(const QVector<api::DensityPoint>& data) override;
 
     QWidget* createWidget() override;
+
+    void destroyWidgets() override;
 };
 }  // namespace plg::kde
 

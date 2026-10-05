@@ -3,32 +3,37 @@
 #include "dtp/model/FileReport.h"
 #include <QVector>
 
+class QTextDocument;
+
 namespace plg::report {
 
 class Generator {
-    QString _header;
-    QVector<QString> _columns;
-    QString _footer;
-
    public:
     Generator() = default;
     ~Generator() = default;
 
-    QString createReport(const api::FileReport& report);
+    // fills document with the html report built by createHtml
+    void createReport(const api::FileReport& report, QTextDocument& document) const;
+
+    // html limited to the subset QTextDocument supports
+    QString createHtml(const api::FileReport& report) const;
 
     Generator(const Generator&) = delete;
+
     Generator(Generator&&) noexcept = default;
+
     Generator& operator=(const Generator&) = delete;
+
     Generator& operator=(Generator&&) noexcept = delete;
 
    private:
-    void generateHeader(const api::FileReport& report);
-    void generateColumns(const QVector<api::ColumnReport>& data);
+    QString generateHeader(const api::FileReport& report) const;
 
-    void generateSingleColumn(const api::ColumnReport& data);
+    QString generateColumns(const QVector<api::ColumnReport>& data) const;
 
-    void generateFooter(const api::FileReport& report);
+    QString generateSingleColumn(const api::ColumnReport& data) const;
 
+    static QString generateFooter(const api::FileReport& report) ;
 };
 
 }  // namespace plg::report

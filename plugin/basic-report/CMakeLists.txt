@@ -9,6 +9,9 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
+# the plugin's own release version, independent of the interface version; split
+# into numeric parts for BasicReportPlugin::version()
+set(DTP_BASIC_REPORT_PLUGIN_VERSION "0.1.1")
 
 find_package(Qt6 6.11...<6.13 COMPONENTS
         Core
@@ -21,7 +24,7 @@ include(FetchContent)
 FetchContent_Declare(
         plugin_api
         GIT_REPOSITORY git@github.com:DataTransformPro/plugin-api.git
-        GIT_TAG 0.25
+        GIT_TAG 0.27
 )
 FetchContent_MakeAvailable(plugin_api)
 
@@ -30,10 +33,30 @@ set(SOURCE
         src/plugin/BasicReportPlugin.h
         src/report/Generator.cpp
         src/report/Generator.h
+        src/plugin/BasicReportPlugin.json.in
 )
 add_library(basic_report_plugin SHARED
         ${SOURCE}
 )
+
+# interface IIDs come from plugin-api's DTP_PLUGIN_VERSION, the same value its
+# Q_DECLARE_INTERFACE IIDs use, so the plugin metadata json that Q_PLUGIN_METADATA
+# embeds can't drift from them. moc finds the generated json via the include path
+if(NOT DEFINED DTP_PLUGIN_VERSION)
+    message(FATAL_ERROR "plugin_api did not define DTP_PLUGIN_VERSION")
+endif()
+configure_file(src/plugin/BasicReportPlugin.json.in
+        ${CMAKE_CURRENT_BINARY_DIR}/BasicReportPlugin.json @ONLY)
+target_include_directories(basic_report_plugin PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+
+
+if(NOT DTP_BASIC_REPORT_PLUGIN_VERSION MATCHES "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+    message(FATAL_ERROR "DTP_BASIC_REPORT_PLUGIN_VERSION must be major.minor.patch, got '${DTP_BASIC_REPORT_PLUGIN_VERSION}'")
+endif()
+target_compile_definitions(basic_report_plugin PRIVATE
+        DTP_BASIC_REPORT_PLUGIN_VERSION_MAJOR=${CMAKE_MATCH_1}
+        DTP_BASIC_REPORT_PLUGIN_VERSION_MINOR=${CMAKE_MATCH_2}
+        DTP_BASIC_REPORT_PLUGIN_VERSION_PATCH=${CMAKE_MATCH_3})
 
 target_link_libraries(basic_report_plugin
         Qt::Core
@@ -66,6 +89,7 @@ if(BUILD_TESTING)
     target_link_libraries(basic_report_plugin_test PRIVATE
             Catch2::Catch2
             Qt::Core
+            Qt::Gui
             plugin_api
     )
 

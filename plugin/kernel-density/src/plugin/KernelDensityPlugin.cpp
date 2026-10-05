@@ -29,7 +29,7 @@ void KernelDensityPlugin::buildChart() {
     }
     // release method gives up ownership so the widget isn't deleted at the end of this function
     _chart = chart.release();
-    _handedOut = false;
+    _hostOwnsChart = false;
 }
 
 KernelDensityPlugin::KernelDensityPlugin() {
@@ -47,7 +47,7 @@ KernelDensityPlugin::~KernelDensityPlugin() {
     // once handed out via createWidget() the host owns the widget, parented or not.
     // QPluginLoader can destroy the plugin during static teardown after QApplication
     // is gone, when a QWidget can no longer be safely destroyed; leave it to process exit
-    if (_chart && !_handedOut && QApplication::instance()) {
+    if (_chart && !_hostOwnsChart && QApplication::instance()) {
         delete _chart;
     }
 }
@@ -173,7 +173,7 @@ QWidget* KernelDensityPlugin::createWidget() {
             qCWarning(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: chart widget is already parented; "
                                         "returning the same instance will reparent it";
         }
-        _handedOut = true;
+        _hostOwnsChart = true;
         return _chart;
     } catch (const std::exception& e) {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: exception:" << e.what();
@@ -181,6 +181,14 @@ QWidget* KernelDensityPlugin::createWidget() {
         qCCritical(LC_KDE_PLUGIN) << "KernelDensityPlugin::createWidget: unknown exception";
     }
     return nullptr;
+}
+
+void KernelDensityPlugin::destroyWidgets() {
+    // called by the host before unloading, so the chart's code must not outlive the plugin.
+    // _chart is a QPointer, so a widget the host already deleted is skipped; deleting also
+    // removes it from its parent and layout. createWidget() rebuilds it if needed again
+    delete _chart;
+    _hostOwnsChart = false;
 }
 
 api::PluginVersion KernelDensityPlugin::version() const {

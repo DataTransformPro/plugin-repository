@@ -3,12 +3,6 @@
 
 namespace plg::report {
 
-BasicReportPlugin::BasicReportPlugin() {
-}
-
-BasicReportPlugin::~BasicReportPlugin() {
-}
-
 QString BasicReportPlugin::pluginName() const {
     return QStringLiteral("Basic Report Plugin");
 }
@@ -18,13 +12,12 @@ QString BasicReportPlugin::pluginDescription() const {
 }
 
 api::PluginVersion BasicReportPlugin::version() const {
-    return {0, 1, 0};
+    return {DTP_BASIC_REPORT_PLUGIN_VERSION_MAJOR, DTP_BASIC_REPORT_PLUGIN_VERSION_MINOR, DTP_BASIC_REPORT_PLUGIN_VERSION_PATCH};
 }
 
-QString BasicReportPlugin::createReport(const api::FileReport& fileReport) {
-    Generator generator;
-    QString finished = generator.createReport(fileReport);
-    return finished;
+void BasicReportPlugin::createReport(const api::FileReport& fileReport, QTextDocument& document) {
+    const Generator generator;
+    generator.createReport(fileReport, document);
 }
 
 bool BasicReportPlugin::activateLicense(const QString& pastedLicenseText) {

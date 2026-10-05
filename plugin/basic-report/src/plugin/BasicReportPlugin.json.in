@@ -1,0 +1,8 @@
+{
+  "Name": "BasicReportPlugin",
+  "KeyInterface": "org.epistatic.ReportPluginInterface/@DTP_PLUGIN_VERSION@",
+  "ImplementedInterfaces": [
+    "org.epistatic.ReportPluginInterface/@DTP_PLUGIN_VERSION@",
+    "org.epistatic.PluginInterface/@DTP_PLUGIN_VERSION@"
+  ]
+}
