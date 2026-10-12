@@ -14,7 +14,7 @@ class ChartWidget : public QWidget {
     Q_OBJECT
     QVBoxLayout* _mainLayout = nullptr;
     QHBoxLayout* _plotLayout = nullptr;  // created by the first addPlot()
-    QPointer<Plot> _plot;  // null if the plot is deleted by anything other than this widget
+    QPointer<Plot> _plot;                // null if the plot is deleted by anything other than this widget
     QLabel* _titleLabel = nullptr;
 
    public:

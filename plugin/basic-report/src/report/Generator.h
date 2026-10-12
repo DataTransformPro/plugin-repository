@@ -33,7 +33,7 @@ class Generator {
 
     QString generateSingleColumn(const api::ColumnReport& data) const;
 
-    static QString generateFooter(const api::FileReport& report) ;
+    static QString generateFooter(const api::FileReport& report);
 };
 
 }  // namespace plg::report

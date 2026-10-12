@@ -43,10 +43,22 @@ class Plot : public QWidget {
     Plot& operator=(const Plot&) = delete;
 
    protected:
-    const QColor& penColor() const { return _penColor; }
-    const QColor& brushColor() const { return _brushColor; }
-    const QColor& axisColor() const { return _axisColor; }
-    const QMargins& plotMargin() const { return _plotMargin; }
+    const QColor& penColor() const {
+        return _penColor;
+    }
+
+    const QColor& brushColor() const {
+        return _brushColor;
+    }
+
+    const QColor& axisColor() const {
+        return _axisColor;
+    }
+
+    const QMargins& plotMargin() const {
+        return _plotMargin;
+    }
+
     // extra left margin per y-axis label digit
     static constexpr int Y_AXIS_MARGIN_PER_DIGIT = 5;
     static int axisDigits(double n);

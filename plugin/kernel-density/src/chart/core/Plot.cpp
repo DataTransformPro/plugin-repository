@@ -64,7 +64,8 @@ void Plot::drawVerticalTicks(QPainter& painter, const std::vector<double>& tickV
     for (size_t i = 0; i < ticks.size(); ++i) {
         int tick = ticks[i];
         painter.drawLine(QLineF(x, startY - tick, x - TICK_SIZE, startY - tick));
-        painter.drawText(QPointF(x - Y_LABEL_GAP - (digits * Y_LABEL_DIGIT_WIDTH), startY - tick + Y_LABEL_BASELINE_OFFSET), QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawText(QPointF(x - Y_LABEL_GAP - (digits * Y_LABEL_DIGIT_WIDTH), startY - tick + Y_LABEL_BASELINE_OFFSET),
+                         QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 
@@ -78,7 +79,8 @@ void Plot::drawHorizontalTicks(QPainter& painter, const std::vector<double>& tic
         int tick = ticks[i];
         double x = startX + tick;
         painter.drawLine(QLineF(x, y, x, y + TICK_SIZE));
-        painter.drawText(QPointF(x - (digits * X_LABEL_DIGIT_HALF_WIDTH), y + TICK_SIZE + LABEL_GAP), QString::number(tickValues[i], 'f', decimalPlaces));
+        painter.drawText(QPointF(x - (digits * X_LABEL_DIGIT_HALF_WIDTH), y + TICK_SIZE + LABEL_GAP),
+                         QString::number(tickValues[i], 'f', decimalPlaces));
     }
 }
 

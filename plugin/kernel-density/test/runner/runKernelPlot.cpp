@@ -13,7 +13,6 @@
 #include "dtp/KernelDensityPluginInterface.h"
 #include "dtp/WidgetPluginInterface.h"
 
-
 void clearPlot(api::KernelDensityPluginInterface* kde) {
     kde->clearPlot();
 }

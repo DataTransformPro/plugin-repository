@@ -79,9 +79,9 @@ void KernelDensityPlugin::addData(const QVector<api::DensityPoint>& data) {
             QVector<api::DensityPoint> sorted;
             sorted.reserve(data.size());
 
-            //remove NaN/Inf
+            // remove NaN/Inf
             std::ranges::copy_if(data, std::back_inserter(sorted),
-                         [](const api::DensityPoint& p) { return std::isfinite(p.x) && std::isfinite(p.density); });
+                                 [](const api::DensityPoint& p) { return std::isfinite(p.x) && std::isfinite(p.density); });
 
             std::ranges::stable_sort(sorted, {}, &api::DensityPoint::x);
 

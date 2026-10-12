@@ -9,7 +9,7 @@ namespace plg::report {
 
 namespace {
 
-// ColumnReport::data keys rendered in their own table cells; all other keys go to "Stats / Values"
+// ColumnReport::data keys excluded from "Stats / Values"; all other keys are listed there
 const QString validKey = QStringLiteral("valid");
 const QString missingKey = QStringLiteral("missing");
 const QString freqsKey = QStringLiteral("freqs");
@@ -29,8 +29,8 @@ void Generator::createReport(const api::FileReport& report, QTextDocument& docum
 }
 
 QString Generator::createHtml(const api::FileReport& report) const {
-    return QStringLiteral("<html><body>\n") + generateHeader(report) + generateColumns(report.data) +
-           generateFooter(report) + QStringLiteral("</body></html>\n");
+    return QStringLiteral("<html><body>\n") + generateHeader(report) + generateColumns(report.data) + generateFooter(report) +
+           QStringLiteral("</body></html>\n");
 }
 
 QString Generator::generateHeader(const api::FileReport& report) const {
@@ -62,9 +62,8 @@ QString Generator::generateHeader(const api::FileReport& report) const {
     if (!error) {
         header.append(headerRow(QStringLiteral("File size"),
                                 QStringLiteral("%1 (%2 bytes)")
-                                        .arg(locale.formattedDataSize(static_cast<qint64>(size), 1,
-                                                                      QLocale::DataSizeTraditionalFormat),
-                                             locale.toString(static_cast<qulonglong>(size)))));
+                                    .arg(locale.formattedDataSize(static_cast<qint64>(size), 1, QLocale::DataSizeTraditionalFormat),
+                                         locale.toString(static_cast<qulonglong>(size)))));
     }
     header.append(QStringLiteral("</table>\n<br>\n"));
     return header;
@@ -72,11 +71,10 @@ QString Generator::generateHeader(const api::FileReport& report) const {
 
 QString Generator::generateColumns(const QVector<api::ColumnReport>& data) const {
     QString table = QStringLiteral(
-            "<table border=\"1\" cellspacing=\"0\" cellpadding=\"6\" style=\"border-collapse: collapse;\">\n"
-            "<thead><tr bgcolor=\"#eeeeee\">"
-            "<th>No</th><th>Variable</th><th>Data Type</th><th>Stats / Values</th>"
-            "<th>Freqs (% of Valid)</th><th>Valid</th><th>Missing</th>"
-            "</tr></thead>\n<tbody>\n");
+        "<table border=\"1\" cellspacing=\"0\" cellpadding=\"6\" style=\"border-collapse: collapse;\">\n"
+        "<thead><tr bgcolor=\"#eeeeee\">"
+        "<th>No</th><th>Variable</th><th>Data Type</th><th>Stats / Values</th>"
+        "</tr></thead>\n<tbody>\n");
     for (const auto& column : data) {
         table.append(generateSingleColumn(column));
     }
@@ -93,10 +91,8 @@ QString Generator::generateSingleColumn(const api::ColumnReport& data) const {
         stats.append(toHtml(key + QStringLiteral(" : ") + value));
     }
 
-    return QStringLiteral("<tr valign=\"top\"><td>%1</td><td>%2</td><td>%3</td><td>%4</td><td>%5</td><td>%6</td><td>%7</td></tr>\n")
-            .arg(QString::number(data.position + 1), data.name.toHtmlEscaped(), data.type.toHtmlEscaped(),
-                 stats.join(QStringLiteral("<br>")), toHtml(data.data.value(freqsKey)),
-                 toHtml(data.data.value(validKey)), toHtml(data.data.value(missingKey)));
+    return QStringLiteral("<tr valign=\"top\"><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>\n")
+        .arg(QString::number(data.position + 1), data.name.toHtmlEscaped(), data.type.toHtmlEscaped(), stats.join(QStringLiteral("<br>")));
 }
 
 QString Generator::generateFooter(const api::FileReport& report) {
