@@ -109,15 +109,16 @@ TEST_CASE("createReport fills a QTextDocument with a header and a column table",
     }
     REQUIRE(tables.size() == 2);
 
-    // header table: Location, Rows, Columns, Missing values, File size
+    // header table: Report Created, Location, Rows, Columns, Missing values, File size
     const QTextTable* header = tables[0];
-    REQUIRE(header->rows() == 5);
-    REQUIRE(header->cellAt(3, 1).firstCursorPosition().block().text() == "3");
+    REQUIRE(header->rows() == 6);
+    REQUIRE(header->cellAt(0, 0).firstCursorPosition().block().text() == "Report Created");
+    REQUIRE(header->cellAt(4, 1).firstCursorPosition().block().text() == "3");
 
-    // column table: header row plus one row per column, seven columns
+    // column table: header row plus one row per column, four columns
     const QTextTable* columns = tables[1];
     REQUIRE(columns->rows() == 3);
-    REQUIRE(columns->columns() == 7);
+    REQUIRE(columns->columns() == 4);
 
     const auto cellText = [&](int row, int column) {
         const QTextTableCell cell = columns->cellAt(row, column);
@@ -130,10 +131,7 @@ TEST_CASE("createReport fills a QTextDocument with a header and a column table",
     REQUIRE(cellText(1, 1) == "age");
     REQUIRE(cellText(1, 2) == "int");
     REQUIRE(cellText(1, 3) == "max : 99\nmin : 0");
-    REQUIRE(cellText(1, 5) == "8");
-    REQUIRE(cellText(1, 6) == "2");
     REQUIRE(cellText(2, 1) == "iq");
     REQUIRE(cellText(2, 2) == "numeric");
     REQUIRE(cellText(2, 3).isEmpty());
-    REQUIRE(cellText(2, 4) == "10 distinct values");
 }

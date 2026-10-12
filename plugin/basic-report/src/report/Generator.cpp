@@ -1,5 +1,7 @@
 #include "Generator.h"
 
+#include <QDateTime>
+#include <QFile>
 #include <QLocale>
 #include <QTextDocument>
 #include <filesystem>
@@ -18,27 +20,38 @@ QString toHtml(const QString& text) {
     return text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
 }
 
+// report.css is compiled into the plugin as a Qt resource (see CMakeLists.txt)
+QString styleSheet() {
+    QFile file(QStringLiteral(":/basic-report/report.css"));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return {};
+    }
+    return QString::fromUtf8(file.readAll());
+}
+
 QString headerRow(const QString& label, const QString& value) {
     return QStringLiteral("<tr><td><b>%1</b></td><td>%2</td></tr>\n").arg(label, value);
 }
 
 }  // namespace
 
-void Generator::createReport(const api::FileReport& report, QTextDocument& document) const {
+void Generator::createReport(const api::FileReport& report, QTextDocument& document) {
     document.setHtml(createHtml(report));
 }
 
-QString Generator::createHtml(const api::FileReport& report) const {
-    return QStringLiteral("<html><body>\n") + generateHeader(report) + generateColumns(report.data) + generateFooter(report) +
-           QStringLiteral("</body></html>\n");
+QString Generator::createHtml(const api::FileReport& report) {
+    return QStringLiteral("<html><head><style>\n") + styleSheet() + QStringLiteral("</style></head><body>\n") +
+           generateHeader(report) + generateColumns(report.data) + generateFooter(report) + QStringLiteral("</body></html>\n");
 }
 
-QString Generator::generateHeader(const api::FileReport& report) const {
+QString Generator::generateHeader(const api::FileReport& report) {
     const QLocale locale;
     const QString fileName = QString::fromStdString(std::filesystem::path(report.path.toStdString()).filename().string());
 
     QString header = QStringLiteral("<h2>%1</h2>\n").arg(fileName.toHtmlEscaped());
-    header.append(QStringLiteral("<table cellspacing=\"0\" cellpadding=\"3\">\n"));
+    header.append(QStringLiteral("<table class=\"summary\" cellspacing=\"0\">\n"));
+    header.append(headerRow(QStringLiteral("Report Created"),
+                            locale.toString(QDateTime::currentDateTime(), QLocale::ShortFormat).toHtmlEscaped()));
     header.append(headerRow(QStringLiteral("Location"), report.path.toHtmlEscaped()));
     header.append(headerRow(QStringLiteral("Rows"), locale.toString(report.rows)));
     header.append(headerRow(QStringLiteral("Columns"), locale.toString(report.columns)));
@@ -65,14 +78,14 @@ QString Generator::generateHeader(const api::FileReport& report) const {
                                     .arg(locale.formattedDataSize(static_cast<qint64>(size), 1, QLocale::DataSizeTraditionalFormat),
                                          locale.toString(static_cast<qulonglong>(size)))));
     }
-    header.append(QStringLiteral("</table>\n<br>\n"));
+    header.append(QStringLiteral("</table>\n"));
     return header;
 }
 
-QString Generator::generateColumns(const QVector<api::ColumnReport>& data) const {
+QString Generator::generateColumns(const QVector<api::ColumnReport>& data) {
     QString table = QStringLiteral(
-        "<table border=\"1\" cellspacing=\"0\" cellpadding=\"6\" style=\"border-collapse: collapse;\">\n"
-        "<thead><tr bgcolor=\"#eeeeee\">"
+        "<table class=\"columns\" cellspacing=\"0\">\n"
+        "<thead><tr>"
         "<th>No</th><th>Variable</th><th>Data Type</th><th>Stats / Values</th>"
         "</tr></thead>\n<tbody>\n");
     for (const auto& column : data) {
@@ -82,7 +95,7 @@ QString Generator::generateColumns(const QVector<api::ColumnReport>& data) const
     return table;
 }
 
-QString Generator::generateSingleColumn(const api::ColumnReport& data) const {
+QString Generator::generateSingleColumn(const api::ColumnReport& data) {
     QStringList stats;
     for (const auto& [key, value] : data.data.asKeyValueRange()) {
         if (key == validKey || key == missingKey || key == freqsKey) {
@@ -91,7 +104,7 @@ QString Generator::generateSingleColumn(const api::ColumnReport& data) const {
         stats.append(toHtml(key + QStringLiteral(" : ") + value));
     }
 
-    return QStringLiteral("<tr valign=\"top\"><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>\n")
+    return QStringLiteral("<tr><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>\n")
         .arg(QString::number(data.position + 1), data.name.toHtmlEscaped(), data.type.toHtmlEscaped(), stats.join(QStringLiteral("<br>")));
 }
 

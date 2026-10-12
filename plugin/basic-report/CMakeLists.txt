@@ -58,6 +58,13 @@ target_compile_definitions(basic_report_plugin PRIVATE
         DTP_BASIC_REPORT_PLUGIN_VERSION_MINOR=${CMAKE_MATCH_2}
         DTP_BASIC_REPORT_PLUGIN_VERSION_PATCH=${CMAKE_MATCH_3})
 
+# report.css is compiled into the plugin and loaded by Generator from ":/basic-report/report.css"
+qt_add_resources(basic_report_plugin "report_styles"
+        PREFIX "/basic-report"
+        BASE src/report
+        FILES src/report/report.css
+)
+
 target_link_libraries(basic_report_plugin
         Qt::Core
         Qt::Widgets
@@ -84,6 +91,12 @@ if(BUILD_TESTING)
 
     target_include_directories(basic_report_plugin_test PRIVATE
             ${CMAKE_SOURCE_DIR}/src
+    )
+
+    qt_add_resources(basic_report_plugin_test "report_styles"
+            PREFIX "/basic-report"
+            BASE src/report
+            FILES src/report/report.css
     )
 
     target_link_libraries(basic_report_plugin_test PRIVATE

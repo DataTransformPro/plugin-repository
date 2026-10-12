@@ -13,10 +13,10 @@ class Generator {
     ~Generator() = default;
 
     // fills document with the html report built by createHtml
-    void createReport(const api::FileReport& report, QTextDocument& document) const;
+    static void createReport(const api::FileReport& report, QTextDocument& document) ;
 
     // html limited to the subset QTextDocument supports
-    QString createHtml(const api::FileReport& report) const;
+    static QString createHtml(const api::FileReport& report) ;
 
     Generator(const Generator&) = delete;
 
@@ -27,11 +27,11 @@ class Generator {
     Generator& operator=(Generator&&) noexcept = delete;
 
    private:
-    QString generateHeader(const api::FileReport& report) const;
+    static QString generateHeader(const api::FileReport& report) ;
 
-    QString generateColumns(const QVector<api::ColumnReport>& data) const;
+    static QString generateColumns(const QVector<api::ColumnReport>& data) ;
 
-    QString generateSingleColumn(const api::ColumnReport& data) const;
+    static QString generateSingleColumn(const api::ColumnReport& data) ;
 
     static QString generateFooter(const api::FileReport& report);
 };

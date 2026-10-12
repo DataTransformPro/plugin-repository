@@ -1,0 +1,30 @@
+/* Report styles. Rendered by QTextDocument, so only Qt's supported CSS subset applies:
+   https://doc.qt.io/qt-6/richtext-html-subset.html */
+
+h2 {
+    margin-bottom: 10px;
+}
+
+table.summary {
+    margin-bottom: 12px;
+}
+
+table.summary td {
+    padding: 3px;
+}
+
+table.columns {
+    border-collapse: collapse;
+    border: 1px solid #000000;
+}
+
+table.columns th,
+table.columns td {
+    padding: 6px;
+    border: 1px solid #000000;
+    vertical-align: top;
+}
+
+table.columns th {
+    background-color: #aebeec;
+}
