@@ -29,6 +29,30 @@ QString styleSheet() {
     return QString::fromUtf8(file.readAll());
 }
 
+// numeric text gets the locale's thousands separator and loses trailing zeros after the decimal point;
+// anything else is returned unchanged
+QString formatValue(const QLocale& locale, const QString& text) {
+    bool ok = false;
+    const qlonglong integer = text.toLongLong(&ok);
+    if (ok) {
+        return locale.toString(integer);
+    }
+    const double real = text.toDouble(&ok);
+    if (ok) {
+        return locale.toString(real, 'f', QLocale::FloatingPointShortest);
+    }
+    return text;
+}
+
+// the locale's short date/time format, with seconds added when it has none
+QString dateTimeFormat(const QLocale& locale) {
+    QString format = locale.dateTimeFormat(QLocale::ShortFormat);
+    if (!format.contains(QStringLiteral("ss"))) {
+        format.replace(QStringLiteral("mm"), QStringLiteral("mm:ss"));
+    }
+    return format;
+}
+
 QString headerRow(const QString& label, const QString& value) {
     return QStringLiteral("<tr><td><b>%1</b></td><td>%2</td></tr>\n").arg(label, value);
 }
@@ -51,7 +75,7 @@ QString Generator::generateHeader(const api::FileReport& report) {
     QString header = QStringLiteral("<h2>%1</h2>\n").arg(fileName.toHtmlEscaped());
     header.append(QStringLiteral("<table class=\"summary\" cellspacing=\"0\">\n"));
     header.append(headerRow(QStringLiteral("Report Created"),
-                            locale.toString(QDateTime::currentDateTime(), QLocale::ShortFormat).toHtmlEscaped()));
+                            locale.toString(QDateTime::currentDateTime(), dateTimeFormat(locale)).toHtmlEscaped()));
     header.append(headerRow(QStringLiteral("Location"), report.path.toHtmlEscaped()));
     header.append(headerRow(QStringLiteral("Rows"), locale.toString(report.rows)));
     header.append(headerRow(QStringLiteral("Columns"), locale.toString(report.columns)));
@@ -96,16 +120,17 @@ QString Generator::generateColumns(const QVector<api::ColumnReport>& data) {
 }
 
 QString Generator::generateSingleColumn(const api::ColumnReport& data) {
+    const QLocale locale;
     QStringList stats;
     for (const auto& [key, value] : data.data.asKeyValueRange()) {
         if (key == validKey || key == missingKey || key == freqsKey) {
             continue;
         }
-        stats.append(toHtml(key + QStringLiteral(" : ") + value));
+        stats.append(toHtml(key + QStringLiteral(" : ") + formatValue(locale, value)));
     }
 
     return QStringLiteral("<tr><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>\n")
-        .arg(QString::number(data.position + 1), data.name.toHtmlEscaped(), data.type.toHtmlEscaped(), stats.join(QStringLiteral("<br>")));
+        .arg(locale.toString(data.position + 1), data.name.toHtmlEscaped(), data.type.toHtmlEscaped(), stats.join(QStringLiteral("<br>")));
 }
 
 QString Generator::generateFooter(const api::FileReport& report) {

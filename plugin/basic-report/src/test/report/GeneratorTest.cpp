@@ -2,6 +2,7 @@
 
 #include "../../report/Generator.h"
 
+#include <QLocale>
 #include <QTextDocument>
 #include <QTextFrame>
 #include <QTextTable>
@@ -134,4 +135,43 @@ TEST_CASE("createReport fills a QTextDocument with a header and a column table",
     REQUIRE(cellText(2, 1) == "iq");
     REQUIRE(cellText(2, 2) == "numeric");
     REQUIRE(cellText(2, 3).isEmpty());
+}
+
+TEST_CASE("createHtml formats numeric stats with thousands separators and no trailing zeros", "[Generator]") {
+    // the generator formats with the default locale, so pin it and restore it afterwards
+    struct LocaleGuard {
+        const QLocale previous;
+        ~LocaleGuard() { QLocale::setDefault(previous); }
+    } guard{QLocale()};
+    QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+
+    api::ColumnReport column;
+    column.name = "income";
+    column.position = 1233;
+    column.type = "numeric";
+    column.data.insert("count", "1234567");
+    column.data.insert("mean", "1234.500000");
+    column.data.insert("min", "-2500.000");
+    column.data.insert("max", "2.0");
+    column.data.insert("small", "0.125");
+    column.data.insert("mode", "abc");
+    column.data.insert("label", "10 distinct values");
+
+    api::FileReport report;
+    report.path = "/data/income.csv";
+    report.rows = 1234567;
+    report.columns = 1;
+    report.data.append(column);
+
+    const QString result = Generator::createHtml(report);
+
+    REQUIRE(result.contains("<td>1,234</td>"));
+    REQUIRE(result.contains("count : 1,234,567"));
+    REQUIRE(result.contains("mean : 1,234.5<"));
+    REQUIRE(result.contains("min : -2,500<"));
+    REQUIRE(result.contains("max : 2<"));
+    REQUIRE(result.contains("small : 0.125<"));
+    REQUIRE(result.contains("mode : abc"));
+    REQUIRE(result.contains("label : 10 distinct values"));
+    REQUIRE(result.contains("<td>1,234,567</td>"));
 }
