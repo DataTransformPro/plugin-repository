@@ -3,6 +3,8 @@
 #include "../../../basic-report/build-debug/_deps/plugin_api-src/src/dtp/model/PluginResult.h"
 #include "../generator/RScriptGenerator.h"
 
+#include <filesystem>
+
 namespace plg::rscript {
 
 QString RScriptPlugin::pluginName() const {
@@ -19,7 +21,7 @@ api::PluginVersion RScriptPlugin::version() const {
 
 /**
  *
- * @param spec client must ensure spec.language == api::ScriptLanguage::R
+ * @param spec file details. Language is assumed to be R, as the user has chosen this plugin
  * @param fileReport data with summary data to generate with R
  * @param script R script, or with error message
  */
@@ -28,14 +30,11 @@ api::PluginResult RScriptPlugin::createScript(const api::ScriptSpec& spec, const
     result.plugin = pluginName();
     result.version = version();
 
-    if (spec.language != api::ScriptLanguage::R) {
-        result.success = false;
-        result.message = QStringLiteral("Error in Script Plugin: Spec language must be R");
-        return result;
-    }
     try {
         const RScriptGenerator generator(spec, fileReport);
         generator.generate(script);
+
+        script.setMetaInformation(QTextDocument::DocumentTitle, QString::fromStdString(std::filesystem::path(fileReport.path.toStdString()).stem().string()) + ".R");
 
         result.success = true;
         result.code = 0;
