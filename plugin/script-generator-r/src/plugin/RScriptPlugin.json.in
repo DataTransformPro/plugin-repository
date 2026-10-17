@@ -1,0 +1,8 @@
+{
+  "Name": "RScriptGenerator",
+  "KeyInterface": "org.epistatic.ScriptPluginInterface/@DTP_PLUGIN_VERSION@",
+  "ImplementedInterfaces": [
+    "org.epistatic.ScriptPluginInterface/@DTP_PLUGIN_VERSION@",
+    "org.epistatic.PluginInterface/@DTP_PLUGIN_VERSION@"
+  ]
+}

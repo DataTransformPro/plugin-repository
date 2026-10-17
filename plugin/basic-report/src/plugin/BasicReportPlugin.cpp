@@ -15,9 +15,25 @@ api::PluginVersion BasicReportPlugin::version() const {
     return {DTP_BASIC_REPORT_PLUGIN_VERSION_MAJOR, DTP_BASIC_REPORT_PLUGIN_VERSION_MINOR, DTP_BASIC_REPORT_PLUGIN_VERSION_PATCH};
 }
 
-void BasicReportPlugin::createReport(const api::FileReport& fileReport, QTextDocument& document) {
-    const Generator generator;
-    generator.createReport(fileReport, document);
+api::PluginResult BasicReportPlugin::createReport(const api::FileReport& fileReport, QTextDocument& document) {
+    api::PluginResult result;
+    result.plugin = pluginName();
+    result.version = version();
+    try {
+        Generator::createReport(fileReport, document);
+        result.success = true;
+        result.code = 0;
+        result.message = QStringLiteral("Report generated successfully");
+
+    } catch (const std::exception& e) {
+        result.success = false;
+        result.message = QStringLiteral("Error generating report: %1").arg(e.what());
+
+    } catch (...) {
+        result.success = false;
+        result.message = QStringLiteral("Unexpected Error generating report");
+    }
+    return result;
 }
 
 bool BasicReportPlugin::activateLicense(const QString& pastedLicenseText) {

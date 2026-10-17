@@ -32,7 +32,7 @@ class BasicReportPlugin : public QObject, public api::ReportPluginInterface {
 
     QDate licenseExpiryDate() const override;
 
-    void createReport(const api::FileReport& fileReport, QTextDocument& document) override;
+    api::PluginResult createReport(const api::FileReport& fileReport, QTextDocument& document) override;
 };
 
 }  // namespace plg::report
