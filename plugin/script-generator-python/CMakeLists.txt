@@ -1,4 +1,49 @@
 cmake_minimum_required(VERSION 4.2)
+
+# MSVC headers and libraries for builds outside a vcvars environment (e.g. Git Bash);
+# skipped when vcvars has already set INCLUDE/LIB. Must come before project() so
+# the compiler checks see them
+if(CMAKE_HOST_WIN32 AND NOT DEFINED ENV{VCToolsInstallDir})
+    set(MSVC_TOOLS_DIR "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231")
+    set(WINSDK_DIR "C:/Program Files (x86)/Windows Kits/10")
+    set(WINSDK_VERSION "10.0.26100.0")
+
+    # pin MSVC so IDEs (e.g. CLion) do not pick their bundled MinGW, which cannot link
+    # against the msvc2022_64 Qt kit or the vcpkg x64-windows packages
+    set(CMAKE_C_COMPILER "${MSVC_TOOLS_DIR}/bin/Hostx64/x64/cl.exe" CACHE FILEPATH "")
+    set(CMAKE_CXX_COMPILER "${MSVC_TOOLS_DIR}/bin/Hostx64/x64/cl.exe" CACHE FILEPATH "")
+
+    set(CMAKE_RC_COMPILER "${WINSDK_DIR}/bin/${WINSDK_VERSION}/x64/rc.exe" CACHE FILEPATH "")
+    set(CMAKE_MT "${WINSDK_DIR}/bin/${WINSDK_VERSION}/x64/mt.exe" CACHE FILEPATH "")
+
+    set(MSVC_INCLUDE_DIRS
+            "${MSVC_TOOLS_DIR}/include"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/ucrt"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/um"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/shared"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/winrt"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/cppwinrt")
+    set(MSVC_LIB_DIRS
+            "${MSVC_TOOLS_DIR}/lib/x64"
+            "${WINSDK_DIR}/Lib/${WINSDK_VERSION}/ucrt/x64"
+            "${WINSDK_DIR}/Lib/${WINSDK_VERSION}/um/x64")
+
+    foreach(lang C CXX RC)
+        set(CMAKE_${lang}_STANDARD_INCLUDE_DIRECTORIES ${MSVC_INCLUDE_DIRS})
+        set(CMAKE_${lang}_STANDARD_LINK_DIRECTORIES ${MSVC_LIB_DIRS})
+        list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES
+                CMAKE_${lang}_STANDARD_INCLUDE_DIRECTORIES
+                CMAKE_${lang}_STANDARD_LINK_DIRECTORIES)
+    endforeach()
+endif()
+
+# Qt msvc2022_64 kit and vcpkg packages (Catch2) are not in any default prefix on Windows
+if(CMAKE_HOST_WIN32)
+    list(APPEND CMAKE_PREFIX_PATH
+            "C:/Qt612b/6.12.0/msvc2022_64"
+            "C:/Users/smerz/tool/vcpkg/installed/x64-windows")
+endif()
+
 project(script_generator_python_plugin)
 
 # repo root: two levels up from this plugin's own directory (<repo>/plugin/script-generator-python)
@@ -72,7 +117,7 @@ target_link_libraries(script_generator_python_plugin
 # libscript_generator_python_plugin.dylib
 set_target_properties(script_generator_python_plugin PROPERTIES PREFIX "")
 
-option(BUILD_TESTING "Build tests" ON)
+set(BUILD_TESTING ON CACHE BOOL "Build tests" FORCE)
 if(BUILD_TESTING)
     enable_testing()
     find_package(Catch2 3 REQUIRED)

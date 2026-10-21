@@ -52,7 +52,11 @@ set "BUILD_SUBDIR=build\%BUILD_TYPE_LOWER%"
 for /d %%P in ("%REPO_ROOT%\plugin\*") do (
     if exist "%%~fP\CMakeLists.txt" (
         echo ==^> Building %%~nxP ^(%BUILD_TYPE%^)
-        cmake -S "%%~fP" -B "%%~fP\%BUILD_SUBDIR%" !GENERATOR_ARGS! -DCMAKE_BUILD_TYPE="%BUILD_TYPE%" %CMAKE_EXTRA_ARGS%
+        rem only pick a generator for a fresh build dir; an existing cache (e.g. from
+        rem build_plugins.sh, which uses Ninja) keeps its own, since CMake can't switch
+        set "GEN_ARGS="
+        if not exist "%%~fP\%BUILD_SUBDIR%\CMakeCache.txt" set "GEN_ARGS=!GENERATOR_ARGS!"
+        cmake -S "%%~fP" -B "%%~fP\%BUILD_SUBDIR%" !GEN_ARGS! -DCMAKE_BUILD_TYPE="%BUILD_TYPE%" %CMAKE_EXTRA_ARGS%
         if errorlevel 1 exit /b 1
         cmake --build "%%~fP\%BUILD_SUBDIR%" --parallel
         if errorlevel 1 exit /b 1

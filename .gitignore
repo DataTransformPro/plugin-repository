@@ -58,3 +58,5 @@ temp/
 *.log
 *.bak
 *.swp
+
+pluginLibrary/

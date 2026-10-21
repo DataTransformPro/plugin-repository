@@ -6,7 +6,7 @@ Kernel density plot plugin for DataTransformPro.
 
 - CMake 4.2+
 - Qt 6.11 - 6.12 (Core, Gui, Widgets, Test)
-- Catch2 3 (only when `BUILD_TESTING` is `ON`, the default)
+- Catch2 3. The tests are always built
 - SSH access to GitHub: `plugin-api` is fetched with `FetchContent` on the first configure
 
 For Qt, compiler and environment setup (Windows MSVC + Git Bash, or macOS), see
@@ -23,15 +23,13 @@ cmake --build build-debug --target kernel_density_plugin
 
 The post-build step copies `kernel_density_plugin.dylib` (`.dll` on Windows) to `<repo>/pluginLibrary/`.
 
-To skip the test targets (and the Catch2 dependency), add `-DBUILD_TESTING=OFF` when configuring.
+`CMakeLists.txt` forces `BUILD_TESTING` to `ON`, so the test targets are always configured and
+`-DBUILD_TESTING=OFF` has no effect.
 
 ## Run the tests
 
-
-This builds `kernel_density_plugin_test` in `build-debug` and runs it. The entry point is
-`test/TestMain.cpp`. It defaults `QT_QPA_PLATFORM` to `offscreen`, so the tests run headless.
-
-To do the same by hand, or to run through CTest:
+The test executable is `kernel_density_plugin_test`, with its entry point in `test/TestMain.cpp`.
+It defaults `QT_QPA_PLATFORM` to `offscreen`, so the tests run headless.
 
 ```sh
 cmake --build build-debug --target kernel_density_plugin_test

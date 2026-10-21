@@ -13,7 +13,7 @@ functions and column variables, and prints the outputs.
 
 - CMake 4.2+
 - Qt 6.11 - 6.12 (Core, Gui, Widgets, Test)
-- Catch2 3 (only when `BUILD_TESTING` is `ON`, the default)
+- Catch2 3. The tests are always built
 - SSH access to GitHub: `plugin-api` is fetched with `FetchContent` on the first configure
 
 For Qt, compiler and environment setup (Windows MSVC + Git Bash, or macOS), see
@@ -31,7 +31,8 @@ cmake --build build-debug --target script_generator_r_plugin
 The post-build step copies `script_generator_r_plugin.dylib` (`.dll` on Windows) to
 `<repo>/pluginLibrary/`.
 
-To skip the test targets (and the Catch2 dependency), add `-DBUILD_TESTING=OFF` when configuring.
+`CMakeLists.txt` forces `BUILD_TESTING` to `ON`, so the test targets are always configured and
+`-DBUILD_TESTING=OFF` has no effect.
 
 ## Run the tests
 

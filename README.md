@@ -9,11 +9,12 @@ Imports plugin-api static library
 
 Each plugin under `plugin/<name>` is a standalone CMake project:
 
-| Plugin                       | Output                      |
-|------------------------------|-----------------------------|
-| `plugin/basic-report`        | `basic_report_plugin`       |
-| `plugin/kernel-density`      | `kernel_density_plugin`     |
-| `plugin/script-generator-r`  | `script_generator_r_plugin` |
+| Plugin                            | Output                           |
+|-----------------------------------|----------------------------------|
+| `plugin/basic-report`             | `basic_report_plugin`            |
+| `plugin/kernel-density`           | `kernel_density_plugin`          |
+| `plugin/script-generator-python`  | `script_generator_python_plugin` |
+| `plugin/script-generator-r`       | `script_generator_r_plugin`      |
 
 Every build copies the plugin library to `pluginLibrary/`.
 
@@ -22,7 +23,8 @@ Every build copies the plugin library to `pluginLibrary/`.
 - CMake 4.2+
 - Ninja
 - Qt 6.11 - 6.12 (Core, Gui, Widgets, Test)
-- Catch2 3 (only when `BUILD_TESTING` is `ON`, the default)
+- Catch2 3. The tests are always built: each `CMakeLists.txt` forces `BUILD_TESTING` to `ON`
+- vcpkg (Windows, to install Catch2)
 - SSH access to GitHub: `plugin-api` is fetched with `FetchContent` on the first configure
 
 ## Setup on Windows (MSVC + Git Bash)
@@ -58,17 +60,57 @@ Leave out the other components unless you need them. The CMake that Qt installs
 (`Tools/CMake_64`) is 3.30, which is older than the 4.2 the plugins need, so use the CMake from the
 Visual Studio Build Tools instead.
 
-### 3. Catch2 (for the tests)
+### 3. vcpkg and Catch2 (for the tests)
 
-Install Catch2 3 with [vcpkg](https://github.com/microsoft/vcpkg):
+#### vcpkg
+
+1. Open a terminal and clone the [vcpkg](https://github.com/microsoft/vcpkg) repository from GitHub:
+
+   ```bat
+   git clone https://github.com/microsoft/vcpkg.git
+   ```
+
+2. Go into the cloned folder:
+
+   ```bat
+   cd vcpkg
+   ```
+
+3. Run the bootstrap script to build the vcpkg executable:
+
+   ```bat
+   bootstrap-vcpkg.bat
+   ```
+
+4. Set the `VCPKG_ROOT` environment variable to the vcpkg folder path:
+
+   ```bat
+   set "VCPKG_ROOT=C:\path\to\vcpkg"
+   ```
+
+5. Add vcpkg to your `PATH` so you can run it from any terminal:
+
+   ```bat
+   set PATH=%VCPKG_ROOT%;%PATH%
+   ```
+
+6. (Optional) To make the environment variable changes permanent, set them in the Windows System
+   Environment Variables panel. For Git Bash, add them to `~/.bashrc` instead (see step 4).
+7. Open a new terminal and check the installation:
+
+   ```bat
+   vcpkg help
+   ```
+
+#### Catch2
+
+Install Catch2 3 with vcpkg:
 
 ```sh
-git clone https://github.com/microsoft/vcpkg C:/vcpkg
-C:/vcpkg/bootstrap-vcpkg.bat
-C:/vcpkg/vcpkg install catch2:x64-windows
+vcpkg install catch2:x64-windows
 ```
 
-To build without the tests, skip this step and configure with `-DBUILD_TESTING=OFF`.
+This step is required. The tests are always built, so configure fails without Catch2.
 
 ### 4. Git Bash environment
 
@@ -86,9 +128,13 @@ export PATH="/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Too
 export PATH="/c/Qt/Tools/Ninja:$PATH"
 export CMAKE_GENERATOR=Ninja
 
-# Qt MSVC kit and Catch2. Qt's bin dir is on PATH for the Qt DLLs, which
-# the test executables and catch_discover_tests need at run time
-export CMAKE_PREFIX_PATH="C:/Qt/6.12.0/msvc2022_64;C:/vcpkg/installed/x64-windows"
+# vcpkg
+export VCPKG_ROOT="C:/vcpkg"
+export PATH="/c/vcpkg:$PATH"
+
+# Qt's bin dir is on PATH for the Qt DLLs, which the test executables and
+# catch_discover_tests need at run time. CMakeLists.txt finds the Qt kit and
+# Catch2 itself (see step 5)
 export PATH="/c/Qt/6.12.0/msvc2022_64/bin:$PATH"
 ```
 
@@ -100,11 +146,13 @@ cl                # Microsoft (R) C/C++ Optimizing Compiler ... for x64
 ninja --version
 ```
 
-### 5. MSVC headers and libraries
+### 5. MSVC compiler, Qt kit and Catch2 paths
 
 Outside a Developer Command Prompt, `cl` can't find the C++ and Windows SDK headers and libraries,
 because `vcvars64.bat` hasn't set `INCLUDE` and `LIB`. Each plugin's `CMakeLists.txt` therefore
-sets them in a block before `project()`:
+sets them in a block before `project()`. The same block pins the C and C++ compilers to MSVC's
+`cl.exe`, so an IDE can't fall back to its own bundled compiler (e.g. CLion's MinGW, which can't
+link against the `msvc2022_64` Qt kit or the vcpkg `x64-windows` packages):
 
 ```cmake
 set(MSVC_TOOLS_DIR "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231")
@@ -121,7 +169,25 @@ ls "/c/Program Files (x86)/Windows Kits/10/Include"
 ```
 
 When you build from an "x64 Native Tools Command Prompt", the block is skipped, because vcvars has
-already set up the environment.
+already set up the environment and put `cl` first on `PATH`.
+
+A second block adds the Qt kit and the vcpkg packages to `CMAKE_PREFIX_PATH`, so `find_package`
+finds Qt and Catch2 without any environment variables:
+
+```cmake
+list(APPEND CMAKE_PREFIX_PATH
+        "C:/Qt612b/6.12.0/msvc2022_64"
+        "C:/Users/smerz/tool/vcpkg/installed/x64-windows")
+```
+
+If Qt or vcpkg is installed somewhere else, update these two paths in every plugin.
+
+### 6. CLion
+
+CLion's default toolchain is its bundled MinGW. The plugins override the compiler (see step 5), but a
+`cmake-build-*` folder first configured with MinGW keeps that compiler in its cache. Delete the
+folder before reconfiguring. Use CLion's **Visual Studio** toolchain with CMake 4.2 or newer (Qt's
+bundled CMake 3.30 is too old).
 
 ## Setup on macOS
 
