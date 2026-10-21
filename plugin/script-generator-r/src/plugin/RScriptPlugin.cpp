@@ -1,6 +1,5 @@
 #include "RScriptPlugin.h"
 
-#include "../../../basic-report/build-debug/_deps/plugin_api-src/src/dtp/model/PluginResult.h"
 #include "../generator/RScriptGenerator.h"
 
 #include <filesystem>

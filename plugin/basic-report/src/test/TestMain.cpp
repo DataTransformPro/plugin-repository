@@ -4,7 +4,6 @@
 #include <catch2/reporters/catch_reporter_registrars.hpp>
 
 #include <QApplication>
-#include <cstdlib>
 #include <iostream>
 
 namespace {
@@ -35,7 +34,9 @@ CATCH_REGISTER_LISTENER(TestCaseNameListener)
 // platform plugin so the suite runs headless (e.g. in CI); a real
 // QT_QPA_PLATFORM set by the caller is left untouched.
 int main(int argc, char* argv[]) {
-    setenv("QT_QPA_PLATFORM", "offscreen", 0);
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    }
 
     QApplication app(argc, argv);
     return Catch::Session().run(argc, argv);

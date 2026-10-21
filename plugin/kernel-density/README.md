@@ -9,6 +9,9 @@ Kernel density plot plugin for DataTransformPro.
 - Catch2 3 (only when `BUILD_TESTING` is `ON`, the default)
 - SSH access to GitHub: `plugin-api` is fetched with `FetchContent` on the first configure
 
+For Qt, compiler and environment setup (Windows MSVC + Git Bash, or macOS), see
+[Setup in the repo README](../../README.md#setup-on-windows-msvc--git-bash).
+
 ## Build the plugin
 
 Run from this directory:
@@ -18,7 +21,7 @@ cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug
 cmake --build build-debug --target kernel_density_plugin
 ```
 
-The post-build step copies `kernel_density_plugin.dylib` to `<repo>/pluginLibrary/`.
+The post-build step copies `kernel_density_plugin.dylib` (`.dll` on Windows) to `<repo>/pluginLibrary/`.
 
 To skip the test targets (and the Catch2 dependency), add `-DBUILD_TESTING=OFF` when configuring.
 

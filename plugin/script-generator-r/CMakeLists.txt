@@ -1,4 +1,37 @@
 cmake_minimum_required(VERSION 4.2)
+
+# MSVC headers and libraries for builds outside a vcvars environment (e.g. Git Bash);
+# skipped when vcvars has already set INCLUDE/LIB. Must come before project() so
+# the compiler checks see them
+if(CMAKE_HOST_WIN32 AND NOT DEFINED ENV{VCToolsInstallDir})
+    set(MSVC_TOOLS_DIR "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231")
+    set(WINSDK_DIR "C:/Program Files (x86)/Windows Kits/10")
+    set(WINSDK_VERSION "10.0.26100.0")
+
+    set(CMAKE_RC_COMPILER "${WINSDK_DIR}/bin/${WINSDK_VERSION}/x64/rc.exe" CACHE FILEPATH "")
+    set(CMAKE_MT "${WINSDK_DIR}/bin/${WINSDK_VERSION}/x64/mt.exe" CACHE FILEPATH "")
+
+    set(MSVC_INCLUDE_DIRS
+            "${MSVC_TOOLS_DIR}/include"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/ucrt"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/um"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/shared"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/winrt"
+            "${WINSDK_DIR}/Include/${WINSDK_VERSION}/cppwinrt")
+    set(MSVC_LIB_DIRS
+            "${MSVC_TOOLS_DIR}/lib/x64"
+            "${WINSDK_DIR}/Lib/${WINSDK_VERSION}/ucrt/x64"
+            "${WINSDK_DIR}/Lib/${WINSDK_VERSION}/um/x64")
+
+    foreach(lang C CXX RC)
+        set(CMAKE_${lang}_STANDARD_INCLUDE_DIRECTORIES ${MSVC_INCLUDE_DIRS})
+        set(CMAKE_${lang}_STANDARD_LINK_DIRECTORIES ${MSVC_LIB_DIRS})
+        list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES
+                CMAKE_${lang}_STANDARD_INCLUDE_DIRECTORIES
+                CMAKE_${lang}_STANDARD_LINK_DIRECTORIES)
+    endforeach()
+endif()
+
 project(script_generator_r_plugin)
 
 # repo root: two levels up from this plugin's own directory (<repo>/plugin/script-generator-r)
@@ -10,7 +43,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 # the plugin's own release version, independent of the interface version; split
-# into numeric parts for RScriptGenerator::version()
+# into numeric parts for RScriptPlugin::version()
 set(DTP_R_SCRIPT_GENERATOR_VERSION "0.1.0")
 
 find_package(Qt6 6.11...<6.13 COMPONENTS
