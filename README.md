@@ -199,6 +199,28 @@ brew install cmake ninja catch2
 export CMAKE_PREFIX_PATH="$HOME/Qt/6.12.0/macos"
 ```
 
+## Setup on Linux
+
+Install a compiler, Ninja, Catch2 and the OpenGL headers that Qt Gui needs:
+
+```sh
+sudo apt install build-essential ninja-build catch2 libgl1-mesa-dev
+```
+
+The `catch2` package must be version 3 (`apt show catch2`).
+
+The CMake in apt may be older than 4.2. Check with `cmake --version`, and if it is too old, install
+it with snap instead:
+
+```sh
+sudo snap install cmake --classic
+```
+
+Install Qt 6.12 with the [Qt Online Installer](https://www.qt.io/download-qt-installer) (the
+**Desktop gcc 64-bit** component) into the default `~/Qt` folder. Each plugin's `CMakeLists.txt`
+adds `~/Qt/6.12.0/gcc_64` to `CMAKE_PREFIX_PATH`, so CMake picks it over the older Qt from apt. If Qt
+is installed somewhere else, update that path in every plugin.
+
 ## Build
 
 To build every plugin, run this from the repo root:

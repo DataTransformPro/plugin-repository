@@ -42,6 +42,9 @@ if(CMAKE_HOST_WIN32)
     list(APPEND CMAKE_PREFIX_PATH
             "C:/Qt612b/6.12.0/msvc2022_64"
             "C:/Users/smerz/tool/vcpkg/installed/x64-windows")
+elseif(CMAKE_HOST_LINUX)
+    # Qt Online Installer kit in the home folder; the distro's Qt is older than 6.11
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{HOME}/Qt/6.12.0/gcc_64")
 endif()
 
 project(basic_report_plugin)
