@@ -161,8 +161,11 @@ endif()
 
 
 #-----------------------------------------------------
-add_custom_command(TARGET basic_report_plugin POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
+# a target rather than a POST_BUILD step, which would only run when the plugin is relinked
+add_custom_target(basic_report_plugin_copy ALL
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${REPO_ROOT}/pluginLibrary
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:basic_report_plugin>
         ${REPO_ROOT}/pluginLibrary/$<TARGET_FILE_NAME:basic_report_plugin>
 )
+add_dependencies(basic_report_plugin_copy basic_report_plugin)

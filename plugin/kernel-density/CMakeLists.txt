@@ -184,8 +184,8 @@ if(BUILD_TESTING)
 
     # kernel_plugin_runner loads kernel_density_plugin.dylib from PLUGIN_LIBRARY_DIR
     # at runtime via QPluginLoader, so make sure the plugin is built (and
-    # copied there by its own post-build step) before the demo runs
-    add_dependencies(kernel_plugin_runner kernel_density_plugin)
+    # copied there by kernel_density_plugin_copy) before the demo runs
+    add_dependencies(kernel_plugin_runner kernel_density_plugin_copy)
     target_compile_definitions(kernel_plugin_runner PRIVATE PLUGIN_LIBRARY_DIR="${REPO_ROOT}/pluginLibrary")
 
     add_executable(kernel_density_plugin_test
@@ -217,8 +217,8 @@ if(BUILD_TESTING)
 
     # KernelDensityPluginTest loads kernel_density_plugin.dylib from
     # PLUGIN_LIBRARY_DIR at runtime via QPluginLoader, so make sure the plugin is
-    # built (and copied there by its own post-build step) before the test runs
-    add_dependencies(kernel_density_plugin_test kernel_density_plugin)
+    # built (and copied there by kernel_density_plugin_copy) before the test runs
+    add_dependencies(kernel_density_plugin_test kernel_density_plugin_copy)
 
     include(Catch)
     catch_discover_tests(kernel_density_plugin_test)
@@ -230,8 +230,11 @@ endif()
 #-----------------------------------------------------
 # Post Build Actions
 #-----------------------------------------------------
-add_custom_command(TARGET kernel_density_plugin POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
+# a target rather than a POST_BUILD step, which would only run when the plugin is relinked
+add_custom_target(kernel_density_plugin_copy ALL
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${REPO_ROOT}/pluginLibrary
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:kernel_density_plugin>
         ${REPO_ROOT}/pluginLibrary/$<TARGET_FILE_NAME:kernel_density_plugin>
 )
+add_dependencies(kernel_density_plugin_copy kernel_density_plugin)
